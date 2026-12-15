@@ -30,33 +30,33 @@ SOFTWARE.
 
 #include "DirectDraw.hxx"
 
-#define DEFAULT_DEVICE_AVAIABLE_VIDEO_MEMORY (16 * 1024 * 1024) /* ORIGINAL: 0x200000 (2 MB) */
-#define DEFAULT_RENDERER_MODE (-1)
-#define DEFAULT_RENDERER_SURFACE_STRIDE (GRAPHICS_RESOLUTION_640 * sizeof(u16))
-#define ENVIRONMENT_SECTION_NAME "SOFTTRI"
-#define MAX_ACTIVE_SURFACE_COUNT 8
-#define MAX_ACTIVE_UNKNOWN_COUNT 4
-#define MAX_ACTIVE_USABLE_TEXTURE_FORMAT_COUNT 9
-#define MAX_RENDERER_MATERIAL_COLOR_COUNT 8
-#define MAX_TEXTURE_STATE_STATE_COUNT 120
-#define MAX_UNKNOWN_COLOR_ARRAY_COUNT 16
-#define MAX_UNKNOWN_COUNT (MAX_ACTIVE_UNKNOWN_COUNT + 2)
-#define MAX_USABLE_TEXTURE_FORMAT_COUNT (MAX_ACTIVE_USABLE_TEXTURE_FORMAT_COUNT + 2)
-#define MIN_DEVICE_AVAIABLE_VIDEO_MEMORY (16 * 1024 * 1024) /* ORIGINAL: 0x8000 (32 KB) */
-#define RENDERER_SURFACE_ALIGNMENT_MASK 0xffffff00
-#define RENDERER_SURFACE_POINTER_ALIGNEMENT_OFFSET 0x10
-#define RENDERER_SURFACE_SIZE_DESCRIPTOR_OFFSET (256 - 16) /* RENDERER_SURFACE_SIZE_OFFSET - sizeof(RendererModuleSurfaceDescriptor) */
-#define RENDERER_SURFACE_SIZE_MOFIFIER (256 + 16) /* RENDERER_SURFACE_SIZE_OFFSET + sizeof(RendererModuleSurfaceDescriptor) */
-#define RENDERER_SURFACE_SIZE_OFFSET 256
-#define RENDERER_PALETTE_COLOR_COUNT 256
+#define DEFAULT_DEVICE_AVAIABLE_VIDEO_MEMORY        (16 * 1024 * 1024) /* ORIGINAL: 0x200000 (2 MB) */
+#define DEFAULT_RENDERER_MODE                       (-1)
+#define DEFAULT_RENDERER_SURFACE_STRIDE             (GRAPHICS_RESOLUTION_640 * sizeof(u16))
+#define ENVIRONMENT_SECTION_NAME                    "SOFTTRI"
+#define MAX_ACTIVE_SURFACE_COUNT                    8
+#define MAX_ACTIVE_UNKNOWN_COUNT                    4
+#define MAX_ACTIVE_USABLE_TEXTURE_FORMAT_COUNT      9
+#define MAX_RENDERER_MATERIAL_COLOR_COUNT           8
+#define MAX_TEXTURE_STATE_STATE_COUNT               120
+#define MAX_UNKNOWN_COLOR_ARRAY_COUNT               16
+#define MAX_UNKNOWN_COUNT                           (MAX_ACTIVE_UNKNOWN_COUNT + 2)
+#define MAX_USABLE_TEXTURE_FORMAT_COUNT             (MAX_ACTIVE_USABLE_TEXTURE_FORMAT_COUNT + 2)
+#define MIN_DEVICE_AVAIABLE_VIDEO_MEMORY            (16 * 1024 * 1024) /* ORIGINAL: 0x8000 (32 KB) */
+#define RENDERER_SURFACE_ALIGNMENT_MASK             0xFFFFFF00
+#define RENDERER_SURFACE_POINTER_ALIGNEMENT_OFFSET  0x10
+#define RENDERER_SURFACE_SIZE_OFFSET                256
+#define RENDERER_SURFACE_SIZE_DESCRIPTOR_OFFSET     (RENDERER_SURFACE_SIZE_OFFSET - 16) /* - sizeof(RendererModuleSurfaceDescriptor) */
+#define RENDERER_SURFACE_SIZE_MOFIFIER              (RENDERER_SURFACE_SIZE_OFFSET + 16) /* + sizeof(RendererModuleSurfaceDescriptor) */
+#define RENDERER_PALETTE_COLOR_COUNT                256
 
-#define RENDERER_CULL_MODE_CLOCK_WISE           0x00000000
-#define RENDERER_CULL_MODE_NONE                 0x00000001
-#define RENDERER_CULL_MODE_COUNTER_CLOCK_WISE   0x80000000
+#define RENDERER_CULL_MODE_CLOCK_WISE               0x00000000
+#define RENDERER_CULL_MODE_NONE                     0x00000001
+#define RENDERER_CULL_MODE_COUNTER_CLOCK_WISE       0x80000000
 
-#define MAX_RENDERER_LAMBDA_GROUP_COUNT         1
-#define MAX_RENDERER_LAMBDA_GROUP_ITEM_COUNT    12
-#define MAX_RENDERER_LAMBDA_ITEM_COUNT          8
+#define MAX_RENDERER_LAMBDA_GROUP_COUNT             1
+#define MAX_RENDERER_LAMBDA_GROUP_ITEM_COUNT        12
+#define MAX_RENDERER_LAMBDA_ITEM_COUNT              8
 
 namespace Renderer
 {
@@ -111,21 +111,21 @@ namespace RendererModule
     {
         struct
         {
-            GUID* ID; // 0x6002a588
-            GUID Value; // 0x6002a528
+            GUID* ID; 	    // 0x6002a588
+            GUID Value;     // 0x6002a528
         } Device;
 
         struct
         {
-            u32 Bits; // 0x60a2c2e8
+            u32 Bits; 	    // 0x60a2c2e8
 
-            HRESULT Code; // 0x6002a53c
+            HRESULT Code;   // 0x6002a53c
 
             IDirectDraw4* Instance; // 0x6002a550
 
             struct
             {
-                u32 Bits; // 0x60a2c2ec
+                u32 Bits;   // 0x60a2c2ec
 
                 IDirectDrawSurface4* Main; // 0x6002a554
                 IDirectDrawSurface4* Back; // 0x6002a558
@@ -190,9 +190,9 @@ namespace RendererModule
 
             struct
             {
-                u32 Length; // 0x6002a4ec
-                u32 Width;  // 0x6002a4f0
-                u32 Height; // 0x6002a4f4
+                u32 Length;             // 0x6002a4ec
+                u32 Width;              // 0x6002a4f0
+                u32 Height;             // 0x6002a4f4
             } Settings;
 
             // Contains doubled material color, example: (color << 16 | color)
@@ -203,35 +203,35 @@ namespace RendererModule
 
             struct
             {
-                u32 Index; // 0x60a2c298
+                u32 Index;              // 0x60a2c298
 
                 RendererModuleRendererLambdaContainer* Active; // 0x6002a518
                 RendererModuleRendererLambdaContainer Lambdas[MAX_RENDERER_LAMBDA_GROUP_ITEM_COUNT]; // 0x6002a34c
             } Lambdas;
 
-            BOOL IsActive; // 0x6002a51c
+            BOOL IsActive;              // 0x6002a51c
         } Renderer;
 
         struct
         {
-            BOOL IsAutoUnlock; // 0x6002a524
+            BOOL IsAutoUnlock;          // 0x6002a524
 
-            u32 CooperativeLevel; // 0x6002a540
-            BOOL IsWindowMode; // 0x6002a544
+            u32 CooperativeLevel;       // 0x6002a540
+            BOOL IsWindowMode;          // 0x6002a544
 
-            u32 MaxAvailableMemory; // 0x6002a54c
+            u32 MaxAvailableMemory;     // 0x6002a54c
 
-            u32 Cull; // 0x60a2a5f8
+            u32 Cull;                   // 0x60a2a5f8
         } Settings;
 
         struct
         {
-            u32 X0;     // 0x6002a334
-            u32 Y0;     // 0x6002a338
-            u32 Width;  // 0x6002a33c
-            u32 Height; // 0x6002a340
-            u32 X1;     // 0x6002a344
-            u32 Y1;     // 0x6002a348
+            s32 X0;                     // 0x6002a334
+            s32 Y0;                     // 0x6002a338
+            u32 Width;                  // 0x6002a33c
+            u32 Height;                 // 0x6002a340
+            s32 X1;                     // 0x6002a344
+            s32 Y1;                     // 0x6002a348
         } ViewPort;
 
         struct
@@ -244,8 +244,8 @@ namespace RendererModule
             {
                 u16* Pixels;                // 0x60a2a59c
                 u16* Palette;               // 0x60a2a5a0
-                u32 UnknownSize;            // 0x60a2a5a4
-                u32 WidthOffset;            // 0x60a2a5a8
+                u32 ModifierV;              // 0x60a2a5a4
+                u32 ModifierU;              // 0x60a2a5a8
 
                 f32 WidthSquaredAsFloat;    // 0x60a2c284
                 f32 WidthRatio3;            // 0x60a2c288
@@ -260,17 +260,26 @@ namespace RendererModule
 
         struct
         {
-            Renderer::RTLVX* Start;   // 0x60a2c264
+            Renderer::RTLVX* Start;     // 0x60a2c264
         } Vertexes;
 
         struct
         {
-            u32 Bits;   // 0x60a2c2f0
+            u16 Color;                  // 0x60a2a66c
 
-            u32 Width;  // 0x60a2c2e0
-            u32 Height; // 0x60a2c2e4
+            u32 DrawMode;               // 0x6002a58c
 
-            HWND HWND;  // 0x6002a538
+            u16 Colors[16];             // 0x60a2a64c
+        } Quad;
+
+        struct
+        {
+            u32 Bits;                   // 0x60a2c2f0
+
+            u32 Width;                  // 0x60a2c2e0
+            u32 Height;                 // 0x60a2c2e4
+
+            HWND HWND;                  // 0x6002a538
         } Window;
     };
 
@@ -315,4 +324,10 @@ namespace RendererModule
     BOOL RendererSetTexturePixelsA1R5G6B5(u16* dst, const u16* src, const u32 count);
     void RendererSetTexturePixelsR5G6B5(u16* dst, const u16* src, const u32 count);
     BOOL RendererSetTexturePixelsR5G5B5(u16* dst, const u16* src, const u32 count);
+
+    void DrawQuadVertexColor(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c, Renderer::RTLVX* d);
+    void DrawQuadColorMask1(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c, Renderer::RTLVX* d);
+    void DrawQuadTextureDiagonal(Renderer::RTLVX* a, Renderer::RTLVX* c);
+    void DrawQuadViewPortTexture(Renderer::RTLVX* vertex);
+    void DrawQuadColorMask2(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c, Renderer::RTLVX* d);
 }

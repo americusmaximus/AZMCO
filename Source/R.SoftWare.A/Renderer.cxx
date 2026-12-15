@@ -30,6 +30,8 @@ SOFTWARE.
 
 #define MAX_SETTINGS_BUFFER_LENGTH 80
 
+#define ALIGNVIEWPORT(X)    (X & 0xFFFFFFF0)
+
 using namespace Renderer;
 using namespace RendererModuleValues;
 
@@ -167,7 +169,8 @@ namespace RendererModule
     // 0x60001aa0
     void SelectIndexedRendererLambdas(void)
     {
-        State.Renderer.Lambdas.Active = &State.Renderer.Lambdas.Lambdas[State.Renderer.Lambdas.Index + 1];
+        State.Renderer.Lambdas.Active =
+            &State.Renderer.Lambdas.Lambdas[State.Renderer.Lambdas.Index + 1];
     }
 
     // 0x60001ac0
@@ -305,9 +308,22 @@ namespace RendererModule
     // 0x60004769
     u32 RendererClearGameWindow(void)
     {
-        // TODO NOT IMPLEMENTED
+        const u32 color = State.Renderer.Material;
+        const u32 offset = State.ViewPort.Y0 * RendererSurfaceStride + ALIGNVIEWPORT(State.ViewPort.X0) * sizeof(u16);
 
-        return RENDERER_MODULE_FAILURE;
+        u32* pixels = (u32*)((addr)State.Renderer.Surface.Surface + offset);
+
+        for (u32 y = 0; y < State.ViewPort.Height; y++)
+        {
+            for (u32 x = 0; x < State.ViewPort.Width; x++)
+            {
+                pixels[x] = color;
+            }
+
+            pixels = (u32*)((addr)pixels + RendererSurfaceStride);
+        }
+
+        return RENDERER_MODULE_SUCCESS;
     }
 
     // 0x600024b0
@@ -791,10 +807,10 @@ namespace RendererModule
         for (u32 x = 0; x < count; x++)
         {
             const u16 color = src[x];
-            
+
             s32 b = (color >> 12) + 1;
-            u32 r = (color >> 8 & 0xF) * b >> 4;
-            u32 g = (color >> 4 & 0xF) * b >> 4;
+            u32 r = ((color & 0x0F00) >> 8) * b >> 4;
+            u32 g = ((color & 0x00F0) >> 4) * b >> 4;
 
             if (State.DX.Surfaces.Bits == GRAPHICS_BITS_PER_PIXEL_16)
             {
@@ -807,7 +823,7 @@ namespace RendererModule
                 g = g << 6;
             }
 
-            dst[x] = (((color & 0xF) * b >> 4) << 1) | g | r | b * -0x10000 + 0x100000U;
+            dst[x] = (((color & 0xF) * b >> 4) << 1) | g | r | (16 - b) * 0x10000;
         }
     }
 
@@ -840,8 +856,9 @@ namespace RendererModule
         if (CurrentTexturePaletteCount == -1)
         {
             f32 multiplier = 0.0f;
+            const u32* pal = palette;
 
-            for (u32 x = 0; x < tex->PaletteCount; x++)
+            for (s32 x = 0; x < tex->PaletteCount; x++)
             {
                 for (u32 xx = 0; xx < RENDERER_PALETTE_COLOR_COUNT; xx++)
                 {
@@ -856,13 +873,15 @@ namespace RendererModule
 
                 dst[255] = 0x00000000;
                 dst = (u32*)((addr)dst + RENDERER_PALETTE_COLOR_COUNT * sizeof(u32));
+                pal = (u32*)((addr)pal + RENDERER_PALETTE_COLOR_COUNT * sizeof(u32));
             }
         }
         else
         {
             if (CurrentTexturePaletteCount < tex->PaletteCount)
             {
-                dst = (u32*)((addr)dst + CurrentTexturePaletteCount * RENDERER_PALETTE_COLOR_COUNT);
+                dst = (u32*)((addr)dst
+                    + CurrentTexturePaletteCount * RENDERER_PALETTE_COLOR_COUNT);
 
                 for (u32 x = 0; x < RENDERER_PALETTE_COLOR_COUNT; x++)
                 {

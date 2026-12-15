@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2023 - 2024 Americus Maximus
+Copyright (c) 2023 - 2026 Americus Maximus
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -488,9 +488,9 @@ SOFTWARE.
 
 #define RENDERER_MODULE_STATE_SELECT_RENDERER_LAMBDAS 701
 #define RENDERER_MODULE_STATE_702 702
-#define RENDERER_MODULE_STATE_703 703
-#define RENDERER_MODULE_STATE_704 704
-#define RENDERER_MODULE_STATE_705 705
+#define RENDERER_MODULE_STATE_QUAD_DRAW_MODE 703
+#define RENDERER_MODULE_STATE_TEXTURE_PALETTE_COUNT 704
+#define RENDERER_MODULE_STATE_CURRENT_TEXTURE_PALETTE_COUNT 705
 #define RENDERER_MODULE_STATE_SELECT_RENDERER_STATE 706
 #define RENDERER_MODULE_STATE_707 707
 #define RENDERER_MODULE_STATE_SELECT_RENDERER_MODE 708

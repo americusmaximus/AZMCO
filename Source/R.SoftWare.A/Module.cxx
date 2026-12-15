@@ -83,13 +83,13 @@ namespace RendererModule
 
     // 0x600011c0
     // a.k.a. THRASH_clip
-    DLLAPI u32 STDCALLAPI ClipGameWindow(const u32 x0, const u32 y0, const u32 x1, const u32 y1)
+    DLLAPI u32 STDCALLAPI ClipGameWindow(const s32 x0, const s32 y0, const s32 x1, const s32 y1)
     {
-        const u32 x = (s32)x0 < 0 ? 0 : x0;
-        const u32 y = (s32)y0 < 0 ? 0 : y0;
+        const s32 x = x0 < 0 ? 0 : x0;
+        const s32 y = y0 < 0 ? 0 : y0;
 
-        const u32 width = State.Renderer.Settings.Width < x1 ? State.Renderer.Settings.Width : x1;
-        const u32 height = State.Renderer.Settings.Height < y1 ? State.Renderer.Settings.Height : y1;
+        const s32 width = State.Renderer.Settings.Width < x1 ? State.Renderer.Settings.Width : x1;
+        const s32 height = State.Renderer.Settings.Height < y1 ? State.Renderer.Settings.Height : y1;
 
         State.ViewPort.X0 = x;
         State.ViewPort.Y0 = y;
@@ -222,7 +222,35 @@ namespace RendererModule
     // a.k.a. THRASH_drawquad
     DLLAPI void STDCALLAPI DrawQuad(RVX* a, RVX* b, RVX* c, RVX* d)
     {
-        // TODO NOT IMPLEMENTED
+        if (State.Quad.DrawMode == 0)
+        {
+            DrawTriangle(a, b, c);
+            DrawTriangle(c, d, a);
+        }
+        else if (State.Renderer.Lambdas.Index == 0)
+        {
+            DrawQuadVertexColor((RTLVX*)a, (RTLVX*)b, (RTLVX*)c, (RTLVX*)d);
+        }
+        else if (State.Quad.DrawMode == 4)
+        {
+            FUN_60015f50(a, b, c, d);
+        }
+        else if (State.Renderer.Lambdas.Index == 7)
+        {
+            DrawQuadColorMask1((RTLVX*)a, (RTLVX*)b, (RTLVX*)c, (RTLVX*)d);
+        }
+        else if (State.Quad.DrawMode == 2)
+        {
+            DrawQuadViewPortTexture((RTLVX*)a);
+        }
+        else if (State.Quad.DrawMode == 3)
+        {
+            DrawQuadTextureDiagonal((RTLVX*)a, (RTLVX*)c);
+        }
+        else
+        {
+            DrawQuadColorMask2((RTLVX*)a, (RTLVX*)b, (RTLVX*)c, (RTLVX*)d);
+        }
     }
 
     // 0x60001f80
@@ -371,13 +399,13 @@ namespace RendererModule
             }
 
             State.Lock.State.Data = AcquireRendererSurface();
-
             State.Lock.State.Stride = RendererSurfaceStride;
+
+            State.Lock.State.Format = State.DX.Surfaces.Bits == GRAPHICS_BITS_PER_PIXEL_15
+                ? RENDERER_PIXEL_FORMAT_R5G5B5 : RENDERER_PIXEL_FORMAT_R5G6B5;
 
             State.Lock.State.Width = State.Window.Width;
             State.Lock.State.Height = State.Window.Height;
-            State.Lock.State.Format = State.DX.Surfaces.Bits == GRAPHICS_BITS_PER_PIXEL_15
-                ? RENDERER_PIXEL_FORMAT_R5G5B5 : RENDERER_PIXEL_FORMAT_R5G6B5;
 
             return &State.Lock.State;
         }
@@ -389,6 +417,7 @@ namespace RendererModule
 
             POINT point;
             ZeroMemory(&point, sizeof(POINT));
+
             ClientToScreen(State.Window.HWND, &point);
             OffsetRect(&rect, point.x, point.y);
 
@@ -664,27 +693,27 @@ namespace RendererModule
 
             return RENDERER_MODULE_SUCCESS;
         }
-        case RENDERER_MODULE_STATE_703:
+        case RENDERER_MODULE_STATE_QUAD_DRAW_MODE:
         {
-            DAT_6002a58c = value;
+            State.Quad.DrawMode = (u32)value;
 
-            SelectRendererStateValue(RENDERER_MODULE_STATE_703, value);
+            SelectRendererStateValue(RENDERER_MODULE_STATE_QUAD_DRAW_MODE, value);
 
             return RENDERER_MODULE_SUCCESS;
         }
-        case RENDERER_MODULE_STATE_704:
+        case RENDERER_MODULE_STATE_TEXTURE_PALETTE_COUNT:
         {
             DAT_600212ec = value;
 
-            SelectRendererStateValue(RENDERER_MODULE_STATE_704, value);
+            SelectRendererStateValue(RENDERER_MODULE_STATE_TEXTURE_PALETTE_COUNT, value);
 
             return RENDERER_MODULE_SUCCESS;
         }
-        case RENDERER_MODULE_STATE_705:
+        case RENDERER_MODULE_STATE_CURRENT_TEXTURE_PALETTE_COUNT:
         {
             DAT_600212f0 = value;
 
-            SelectRendererStateValue(RENDERER_MODULE_STATE_705, value);
+            SelectRendererStateValue(RENDERER_MODULE_STATE_CURRENT_TEXTURE_PALETTE_COUNT, value);
 
             return RENDERER_MODULE_SUCCESS;
         }
@@ -733,12 +762,12 @@ namespace RendererModule
 
     // 0x60003c10
     // a.k.a. THRASH_settexture
-    DLLAPI u32 STDCALLAPI SelectTexture(RendererTexture* tex)
+    u32 SelectRenditionTexture(RendererTexture* tex)
     {
         if (tex == NULL)
         {
             State.Renderer.Lambdas.Index = 0;
-            State.Textures.Selected.UnknownSize = 0;
+            State.Textures.Selected.ModifierV = 0;
         }
         else
         {
@@ -754,28 +783,27 @@ namespace RendererModule
 
             State.Renderer.Lambdas.Index = tex->Format1;
 
-            State.Textures.Selected.WidthRatio1 =
-                1.0f / (State.Textures.Selected.WidthAsFloat + State.Textures.Selected.WidthAsFloat);
+            State.Textures.Selected.WidthRatio1 = 1.0f / (State.Textures.Selected.WidthAsFloat * 2.0f);
             State.Textures.Selected.WidthRatio2 =
                 (State.Textures.Selected.WidthAsFloat - 0.0625f) * (1.0f / State.Textures.Selected.WidthAsFloat);
             State.Textures.Selected.WidthRatio3 = (1.0f / State.Textures.Selected.WidthAsFloat) * 0.03125f;
 
-            State.Textures.Selected.WidthOffset =
+            State.Textures.Selected.ModifierU =
                 (State.Textures.Selected.Width == 0 || State.Textures.Selected.Width == 1)
                 ? 0
                 : ((State.Textures.Selected.Width + 0x1FFFF) * 0x8000);
 
             switch (State.Textures.Selected.Width)
             {
-            case 1: { State.Textures.Selected.UnknownSize = 0; break; }
-            case 2: { State.Textures.Selected.UnknownSize = 0x10000; break; }
-            case 4: { State.Textures.Selected.UnknownSize = 0x60000; break; }
-            case 8: { State.Textures.Selected.UnknownSize = 0x1c0000; break; }
-            case 16: { State.Textures.Selected.UnknownSize = 0x780000; break; }
-            case 32: { State.Textures.Selected.UnknownSize = 0x1f00000; break; }
-            case 64: { State.Textures.Selected.UnknownSize = 0x7e00000; break; }
-            case 128: { State.Textures.Selected.UnknownSize = 0x1fc00000; break; }
-            case 256: { State.Textures.Selected.UnknownSize = 0x7f800000; break; }
+            case 1: { State.Textures.Selected.ModifierV = 0; break; }
+            case 2: { State.Textures.Selected.ModifierV = 0x10000; break; }
+            case 4: { State.Textures.Selected.ModifierV = 0x60000; break; }
+            case 8: { State.Textures.Selected.ModifierV = 0x1C0000; break; }
+            case 16: { State.Textures.Selected.ModifierV = 0x780000; break; }
+            case 32: { State.Textures.Selected.ModifierV = 0x1F00000; break; }
+            case 64: { State.Textures.Selected.ModifierV = 0x7E00000; break; }
+            case 128: { State.Textures.Selected.ModifierV = 0x1FC00000; break; }
+            case 256: { State.Textures.Selected.ModifierV = 0x7F800000; break; }
             }
         }
 
@@ -853,13 +881,16 @@ namespace RendererModule
             texture->Previous = State.Textures.Current;
             State.Textures.Current = texture;
 
-            switch (format) {
+            texture->PaletteCount = 0;
+
+            switch (format)
+            {
             case RENDERER_PIXEL_FORMAT_P8:
             {
                 texture->Bits = GRAPHICS_BITS_PER_PIXEL_8;
                 texture->PaletteCount = TexturePaletteCount;
-                texture->Stride = width;
-                texture->Size = width * height;
+                texture->Stride = (texture->Bits >> 3) * width;
+                texture->Size = texture->Stride * height;
 
                 const size_t pal_size = TexturePaletteCount * RENDERER_PALETTE_COLOR_COUNT * sizeof(u32);
 
@@ -876,9 +907,9 @@ namespace RendererModule
                 texture->Stride = (texture->Bits >> 3) * width;
                 texture->Size = texture->Stride * height;
 
-                texture->Data = (u16*)malloc(texture->Size + 0x20 + width * 4);
+                texture->Data = (u16*)malloc(texture->Stride * 2 + texture->Size + 0x20);
                 texture->Palette = NULL;
-                texture->Pixels = (u16*)((((addr)texture->Data + 0x20) & 0xFFFFFFE0) + width * 2);
+                texture->Pixels = (u16*)((((addr)texture->Data + 0x20) & 0xFFFFFFE0) + texture->Stride);
 
                 break;
             }
@@ -888,9 +919,9 @@ namespace RendererModule
                 texture->Stride = (texture->Bits >> 3) * width;
                 texture->Size = texture->Stride * height;
 
-                texture->Data = (u16*)malloc(texture->Size + 0x20 + width * 8);
+                texture->Data = (u16*)malloc(texture->Stride * 2 + texture->Size + 0x20);
                 texture->Palette = NULL;
-                texture->Pixels = (u16*)((((addr)texture->Data + 0x20) & 0xFFFFFFE0) + width * 4);
+                texture->Pixels = (u16*)((((addr)texture->Data + 0x20) & 0xFFFFFFE0) + texture->Stride);
 
                 break;
             }
@@ -957,10 +988,7 @@ namespace RendererModule
         case RENDERER_PIXEL_FORMAT_R5G5B5:
         case RENDERER_PIXEL_FORMAT_R5G6B5:
         {
-            if (pixels == NULL)
-            {
-                return NULL;
-            }
+            if (pixels == NULL) { return NULL; }
 
             if (State.DX.Surfaces.Bits == GRAPHICS_BITS_PER_PIXEL_16)
             {
@@ -1026,7 +1054,7 @@ namespace RendererModule
             return RENDERER_MODULE_SUCCESS;
         }
 
-        State.Lock.Surface->Unlock(state == NULL ? NULL : (LPRECT)state->Data); // TODO ???
+        State.Lock.Surface->Unlock(state == NULL ? NULL : (LPRECT)state->Data);
 
         State.Lock.Surface = NULL;
         State.Lock.IsActive = FALSE;
@@ -1048,8 +1076,8 @@ namespace RendererModule
 
             RendererSurfaceStride = State.Renderer.Active.Stride;
 
-            State.Renderer.Settings.Height = State.Renderer.Active.Height;
             State.Renderer.Settings.Width = State.Renderer.Active.Width;
+            State.Renderer.Settings.Height = State.Renderer.Active.Height;
 
             State.DX.Surfaces.Bits = State.DX.Bits;
 

@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2023 Americus Maximus
+Copyright (c) 2023 - 2026 Americus Maximus
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -99,7 +99,7 @@ namespace RendererModule
 {
     typedef const RendererModuleDescriptor* (STDCALLAPI* RENDERERACQUIREDESCRIPTOR)(void);
     typedef const u32(STDCALLAPI* RENDERERCLEARGAMEWINDOW)(void);
-    typedef const u32(STDCALLAPI* RENDERERCLIPGAMEWINDOW)(const u32 x0, const u32 y0, const u32 x1, const u32 y1);
+    typedef const u32(STDCALLAPI* RENDERERCLIPGAMEWINDOW)(const s32 x0, const s32 y0, const s32 x1, const s32 y1);
     typedef const u32(STDCALLAPI* RENDERERCREATEGAMEWINDOW)(const u32 width, const u32 height, const u32 format, void*);
     typedef const u32(STDCALLAPI* RENDERERDESTROYGAMEWINDOW)(const u32 indx);
     typedef const void (STDCALLAPI* RENDERERDRAWLINE)(Renderer::RVX* a, Renderer::RVX* b);
