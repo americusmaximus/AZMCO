@@ -151,6 +151,132 @@ namespace RendererModule
         }
     }
 
+    // 0x60015f50
+    void DrawQuadColorMask3(RTLVX* a, RTLVX* b, RTLVX* c, RTLVX* d)
+    {
+        /* 1. Verify all 4 vertices fall within horizontal viewport bounds [X0, X1]
+                and vertical viewport bounds [Y0, Y1] before rasterizing. */
+
+        f32 x0 = (f32)State.ViewPort.X0;
+        f32 x1 = (f32)State.ViewPort.X1;
+        f32 y0 = (f32)State.ViewPort.Y0;
+        f32 y1 = (f32)State.ViewPort.Y1;
+
+        if (x0 <= a->XYZ.X && a->XYZ.X <= x1
+            && x0 <= b->XYZ.X && b->XYZ.X <= x1
+            && x0 <= c->XYZ.X && c->XYZ.X <= x1
+            && x0 <= d->XYZ.X && d->XYZ.X <= x1
+            && y0 <= a->XYZ.Y && a->XYZ.Y <= y1
+            && y0 <= b->XYZ.Y && b->XYZ.Y <= y1
+            && y0 <= c->XYZ.Y && c->XYZ.Y <= y1
+            && y0 <= d->XYZ.Y && d->XYZ.Y <= y1)
+        {
+            /* 2. Order/select reference vertices by Y and X */
+
+            RTLVX* v0 = c;
+            RTLVX* vTop = a;
+            if (c->XYZ.Y < a->XYZ.Y)
+            {
+                v0 = a; vTop = c;
+                State.Vertexes.Start = a;
+            }
+
+            RTLVX* v1 = b;
+            if (d->XYZ.Y < b->XYZ.Y) {
+                v1 = d; d = b;
+                State.Vertexes.Start = b;
+            }
+
+            RTLVX* vRight = v1;
+            RTLVX* vOrigin = vTop;
+            if (v1->XYZ.X < vTop->XYZ.X)
+            {
+                vRight = vTop; vOrigin = v1;
+                State.Vertexes.Start = vTop;
+            }
+
+            vTop = v0;
+            if (d->XYZ.X < v0->XYZ.X)
+            {
+                vTop = d;
+                State.Vertexes.Start = v0;
+            }
+
+            /* 3. Compute Y and X spans and 15-bit fixed-point (32768.0) UV step deltas. */
+
+            f32 h = vTop->XYZ.Y - vOrigin->XYZ.Y;
+
+            if (1.0f <= h)
+            {
+                f32 w = vRight->XYZ.X - vOrigin->XYZ.X;
+
+                if (1.0f <= w)
+                {
+                    s32 uStep = (s32)(((vRight->UV.X - vOrigin->UV.X) / w)
+                        * State.Textures.Selected.WidthAsFloat * 32768.0f);
+                    s32 vStep = (s32)(((vTop->UV.Y - vOrigin->UV.Y) / h)
+                        * State.Textures.Selected.WidthSquaredAsFloat * 32768.0f);
+
+                    /* 4. Initialize starting fixed-point V coordinate. */
+                    s32 vFixed = (s32)(vOrigin->UV.Y * State.Textures.Selected.WidthSquaredAsFloat * 32768.0f);
+
+                    addr surface = (addr)State.Renderer.Surface.Surface
+                        + RendererSurfaceStride * (s32)vOrigin->XYZ.Y + (s32)vOrigin->XYZ.X * sizeof(u16);
+
+                    u32 color = a->Color;
+
+                    s32 height = (s32)h - 1;
+                    s32 width = (s32)w - 1;
+
+                    /* 5. Outer scanline loop over vertical span. */
+                    for (s32 y = 0; y < height; y++, vFixed += vStep)
+                    {
+                        u16* pixels = (u16*)surface;
+                        s32 uFixed = (s32)(vOrigin->UV.X * State.Textures.Selected.WidthAsFloat * 32768.0f);
+
+                        /* 6. Inner horizontal pixel loop across current scanline. */
+                        for (s32 x = 0; x < width; x++, uFixed += uStep, pixels++)
+                        {
+                            u32 m1 = State.Textures.Selected.ModifierU & uFixed;
+                            u32 m2 = State.Textures.Selected.ModifierV & vFixed;
+
+                            // This function is being used with 32-bit textures (format 7).
+
+                            u32 texel = ((u32*)State.Textures.Selected.Pixels)[(m1 + m2) >> 15];
+
+                            u32 indx = texel >> 16;
+
+                            if (indx != 15)
+                            {
+                                texel = texel & 0x1F;
+                                u16 tex =
+                                    (((texel * (color >> 16 & 0xFF)) >> 8) << (RedColorBitsOffset & 0x1F))
+                                    | (((texel * (color >> 8 & 0xFF)) >> 8) << (GreenColorBitsSize & 0x1F))
+                                    | (texel * (color & 0xFF) >> 8);
+
+                                if (indx == 0)
+                                {
+                                    *pixels = tex;
+                                }
+                                else
+                                {
+                                    u16 pix = pixels[0];
+                                    *pixels = tex
+                                        + (pix >> 1 & (u16)State.Renderer.Colors.Unknown1[indx])
+                                        + (pix >> 2 & (u16)State.Renderer.Colors.Unknown3[indx])
+                                        + (pix >> 3 & (u16)State.Renderer.Colors.Unknown2[indx])
+                                        + (pix >> 4 & (u16)State.Renderer.Colors.Unknown4[indx]);
+                                }
+                            }
+                        }
+
+                        surface += RendererSurfaceStride;
+                    }
+                }
+            }
+        }
+    }
+
     // 0x60016330
     void DrawQuadColorMask1(RTLVX* a, RTLVX* b, RTLVX* c, RTLVX* d)
     {
@@ -244,18 +370,21 @@ namespace RendererModule
 
                             u32 indx = texel >> 16;
 
-                            if (indx == 0)
+                            if (indx != 15)
                             {
-                                *pixels = (u16)texel;
-                            }
-                            else if (indx != 15)
-                            {
-                                u16 pix = ((u16*)surface)[0];
-                                *pixels = (u16)texel
-                                    + (pix >> 1 & (u16)State.Renderer.Colors.Unknown1[indx])
-                                    + (pix >> 2 & (u16)State.Renderer.Colors.Unknown3[indx])
-                                    + (pix >> 3 & (u16)State.Renderer.Colors.Unknown2[indx])
-                                    + (pix >> 4 & (u16)State.Renderer.Colors.Unknown4[indx]);
+                                if (indx == 0)
+                                {
+                                    *pixels = (u16)texel;
+                                }
+                                else
+                                {
+                                    u16 pix = ((u16*)surface)[0];
+                                    *pixels = (u16)texel
+                                        + (pix >> 1 & (u16)State.Renderer.Colors.Unknown1[indx])
+                                        + (pix >> 2 & (u16)State.Renderer.Colors.Unknown3[indx])
+                                        + (pix >> 3 & (u16)State.Renderer.Colors.Unknown2[indx])
+                                        + (pix >> 4 & (u16)State.Renderer.Colors.Unknown4[indx]);
+                                }
                             }
                         }
 

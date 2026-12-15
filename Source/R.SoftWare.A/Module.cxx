@@ -233,7 +233,7 @@ namespace RendererModule
         }
         else if (State.Quad.DrawMode == 4)
         {
-            FUN_60015f50(a, b, c, d);
+            DrawQuadColorMask3((RTLVX*)a, (RTLVX*)b, (RTLVX*)c, (RTLVX*)d);
         }
         else if (State.Renderer.Lambdas.Index == 7)
         {
