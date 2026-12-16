@@ -243,14 +243,14 @@ namespace RendererModule
         State.Renderer.Lambdas.Lambdas[5].Lambdas[6] = DrawTriangleTextureBlend3;
         State.Renderer.Lambdas.Lambdas[5].Lambdas[7] = FUN_60010590;
 
-        State.Renderer.Lambdas.Lambdas[8].Lambdas[0] = FUN_600097e0;
-        State.Renderer.Lambdas.Lambdas[8].Lambdas[1] = FUN_600097e0;
-        State.Renderer.Lambdas.Lambdas[8].Lambdas[2] = FUN_600097e0;
-        State.Renderer.Lambdas.Lambdas[8].Lambdas[3] = FUN_600097e0;
-        State.Renderer.Lambdas.Lambdas[8].Lambdas[4] = FUN_600097e0;
-        State.Renderer.Lambdas.Lambdas[8].Lambdas[5] = FUN_600097e0;
-        State.Renderer.Lambdas.Lambdas[8].Lambdas[6] = FUN_600097e0;
-        State.Renderer.Lambdas.Lambdas[8].Lambdas[7] = FUN_600097e0;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[0] = DrawTriangleTextureBlendColorMask5;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[1] = DrawTriangleTextureBlendColorMask5;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[2] = DrawTriangleTextureBlendColorMask5;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[3] = DrawTriangleTextureBlendColorMask5;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[4] = DrawTriangleTextureBlendColorMask5;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[5] = DrawTriangleTextureBlendColorMask5;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[6] = DrawTriangleTextureBlendColorMask5;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[7] = DrawTriangleTextureBlendColorMask5;
 
         State.Renderer.Lambdas.Active =
             &State.Renderer.Lambdas.Lambdas[State.Renderer.Lambdas.Index + 1];
