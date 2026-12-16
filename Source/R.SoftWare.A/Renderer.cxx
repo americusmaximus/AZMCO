@@ -199,8 +199,8 @@ namespace RendererModule
         State.Renderer.Lambdas.Lambdas[0].Lambdas[7] = DrawTriangleTextureDefault;
 
         State.Renderer.Lambdas.Lambdas[1].Lambdas[0] = DrawTriangleNone;
-        State.Renderer.Lambdas.Lambdas[1].Lambdas[1] = FUN_6000fb60;
-        State.Renderer.Lambdas.Lambdas[1].Lambdas[2] = FUN_6000fb60;
+        State.Renderer.Lambdas.Lambdas[1].Lambdas[1] = DrawTriangleUnknownMask3;
+        State.Renderer.Lambdas.Lambdas[1].Lambdas[2] = DrawTriangleUnknownMask3;
         State.Renderer.Lambdas.Lambdas[1].Lambdas[3] = DrawTriangleUnknownMask2;
         State.Renderer.Lambdas.Lambdas[1].Lambdas[4] = DrawTriangleUnknownMask2;
         State.Renderer.Lambdas.Lambdas[1].Lambdas[5] = DrawTriangleUnknownMask1;
