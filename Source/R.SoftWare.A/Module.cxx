@@ -378,7 +378,14 @@ namespace RendererModule
     // a.k.a. THRASH_init
     DLLAPI u32 STDCALLAPI Init(void)
     {
-        // TODO NOT IMPLEMENTED
+        SelectRendererLambdas();
+
+        State.Renderer.IsActive = TRUE;
+
+        SelectIndexedRendererLambdas();
+        
+        InitializeGradients();
+        InitializeColorValues();
 
         return RENDERER_MODULE_SUCCESS;
     }
@@ -461,7 +468,6 @@ namespace RendererModule
     DLLAPI void STDCALLAPI ToggleGameWindow(void)
     {
         Idle();
-
         ToggleRenderer();
     }
 
@@ -522,43 +528,42 @@ namespace RendererModule
         case RENDERER_MODULE_STATE_SELECT_TEXTURE:
         {
             SelectTexture((RendererTexture*)value);
-
             SelectRendererStateValue(state, value);
 
             return RENDERER_MODULE_SUCCESS;
         }
-        switch ((u32)value)
+        case RENDERER_MODULE_STATE_SELECT_CULL_STATE:
         {
-        case RENDERER_MODULE_CULL_NONE:
-        {
-            RendererCullMode = RENDERER_CULL_MODE_NONE;
+            switch ((u32)value)
+            {
+            case RENDERER_MODULE_CULL_NONE:
+            {
+                RendererCullMode = RENDERER_CULL_MODE_NONE;
+                SelectRendererStateValue(state, (void*)RENDERER_MODULE_CULL_NONE);
 
-            SelectRendererStateValue(state, (void*)RENDERER_MODULE_CULL_NONE);
+                return RENDERER_MODULE_SUCCESS;
+            }
+            case RENDERER_MODULE_CULL_COUNTER_CLOCK_WISE:
+            {
+                RendererCullMode = RENDERER_CULL_MODE_COUNTER_CLOCK_WISE;
+                SelectRendererStateValue(state, (void*)RENDERER_MODULE_CULL_COUNTER_CLOCK_WISE);
 
-            return RENDERER_MODULE_SUCCESS;
-        }
-        case RENDERER_MODULE_CULL_COUNTER_CLOCK_WISE:
-        {
-            RendererCullMode = RENDERER_CULL_MODE_COUNTER_CLOCK_WISE;
+                return RENDERER_MODULE_SUCCESS;
+            }
+            case RENDERER_MODULE_CULL_CLOCK_WISE:
+            {
+                RendererCullMode = RENDERER_CULL_MODE_CLOCK_WISE;
+                SelectRendererStateValue(state, (void*)RENDERER_MODULE_CULL_CLOCK_WISE);
 
-            SelectRendererStateValue(state, (void*)RENDERER_MODULE_CULL_COUNTER_CLOCK_WISE);
+                return RENDERER_MODULE_SUCCESS;
+            }
+            }
 
-            return RENDERER_MODULE_SUCCESS;
-        }
-        case RENDERER_MODULE_CULL_CLOCK_WISE:
-        {
-            RendererCullMode = RENDERER_CULL_MODE_CLOCK_WISE;
-
-            SelectRendererStateValue(state, (void*)RENDERER_MODULE_CULL_CLOCK_WISE);
-
-            return RENDERER_MODULE_SUCCESS;
-        }
-        default: { return RENDERER_MODULE_FAILURE; }
+            return RENDERER_MODULE_FAILURE;
         }
         case RENDERER_MODULE_STATE_SELECT_MATERIAL:
         {
             SelectRendererMaterial((u32)value);
-
             SelectRendererStateValue(state, value);
 
             return RENDERER_MODULE_SUCCESS;
@@ -592,7 +597,6 @@ namespace RendererModule
             case RENDERER_MODULE_SHADE_FLAT:
             {
                 SelectRendererShadeMode(RENDERER_MODULE_SHADE_FLAT);
-
                 SelectRendererStateValue(state, (void*)RENDERER_MODULE_SHADE_FLAT);
 
                 break;
@@ -600,7 +604,6 @@ namespace RendererModule
             case RENDERER_MODULE_SHADE_GOURAUD:
             {
                 SelectRendererShadeMode(RENDERER_MODULE_SHADE_GOURAUD);
-
                 SelectRendererStateValue(state, (void*)RENDERER_MODULE_SHADE_GOURAUD);
 
                 break;
@@ -696,23 +699,20 @@ namespace RendererModule
         case RENDERER_MODULE_STATE_QUAD_DRAW_MODE:
         {
             State.Quad.DrawMode = (u32)value;
-
             SelectRendererStateValue(RENDERER_MODULE_STATE_QUAD_DRAW_MODE, value);
 
             return RENDERER_MODULE_SUCCESS;
         }
         case RENDERER_MODULE_STATE_TEXTURE_PALETTE_COUNT:
         {
-            DAT_600212ec = value;
-
+            TexturePaletteCount = (s32)value;
             SelectRendererStateValue(RENDERER_MODULE_STATE_TEXTURE_PALETTE_COUNT, value);
 
             return RENDERER_MODULE_SUCCESS;
         }
         case RENDERER_MODULE_STATE_CURRENT_TEXTURE_PALETTE_COUNT:
         {
-            DAT_600212f0 = value;
-
+            CurrentTexturePaletteCount = (s32)value;
             SelectRendererStateValue(RENDERER_MODULE_STATE_CURRENT_TEXTURE_PALETTE_COUNT, value);
 
             return RENDERER_MODULE_SUCCESS;
@@ -720,9 +720,7 @@ namespace RendererModule
         case RENDERER_MODULE_STATE_SELECT_RENDERER_STATE:
         {
             State.Renderer.IsActive = (u32)value == RENDERER_MODULE_RENDERER_STATE_ACTIVE;
-
             SelectIndexedRendererLambdas();
-
             SelectRendererStateValue(RENDERER_MODULE_STATE_SELECT_RENDERER_STATE, value);
 
             return RENDERER_MODULE_SUCCESS;
@@ -730,7 +728,6 @@ namespace RendererModule
         case RENDERER_MODULE_STATE_707:
         {
             FUN_60001830(value);
-
             SelectRendererStateValue(RENDERER_MODULE_STATE_707, value);
 
             return RENDERER_MODULE_SUCCESS;
@@ -738,7 +735,6 @@ namespace RendererModule
         case RENDERER_MODULE_STATE_SELECT_RENDERER_MODE:
         {
             State.Renderer.Surface.Mode = (u32)value;
-
             SelectRendererStateValue(RENDERER_MODULE_STATE_SELECT_RENDERER_MODE, value);
 
             return RENDERER_MODULE_SUCCESS;
@@ -746,7 +742,6 @@ namespace RendererModule
         case RENDERER_MODULE_STATE_SELECT_AUTO_UNLOCK_MODE:
         {
             State.Settings.IsAutoUnlock = (u32)value == RENDERER_MODULE_STATE_AUTO_UNLOCK_MODE_UNLOCK;
-
             SelectRendererStateValue(RENDERER_MODULE_STATE_SELECT_AUTO_UNLOCK_MODE, value);
 
             return RENDERER_MODULE_SUCCESS;

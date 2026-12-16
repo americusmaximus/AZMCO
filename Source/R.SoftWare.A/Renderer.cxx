@@ -69,40 +69,6 @@ namespace RendererModule
         return atoi(tv);
     }
 
-    // 0x600015b0
-    void SelectRendererColorMasks(const u32 bits)
-    {
-        if (bits == GRAPHICS_BITS_PER_PIXEL_16)
-        {
-            RedRendererColorMask = 0xf800;
-            GreenRendererColorMask = 0x7e0;
-            BlueRendererColorMask = 0x1f;
-            NonGreenRendererColorMask = 0xf81f;
-
-            State.Renderer.Colors.Unknown1 = Unknown16BitColors1;
-            State.Renderer.Colors.Unknown2 = Unknown16BitColors2;
-            State.Renderer.Colors.Unknown3 = Unknown16BitColors3;
-            State.Renderer.Colors.Unknown4 = Unknown16BitColors4;
-
-            RedColorBitsOffset = 11;
-            GreenColorBitsSize = 6;
-        }
-        else
-        {
-            RedRendererColorMask = 0x7c00;
-            GreenRendererColorMask = 0x3e0;
-            BlueRendererColorMask = 0x1f;
-            NonGreenRendererColorMask = 0x7c1f;
-
-            State.Renderer.Colors.Unknown1 = Unknown32BitColors1;
-            State.Renderer.Colors.Unknown2 = Unknown32BitColors2;
-            State.Renderer.Colors.Unknown3 = Unknown32BitColors3;
-            State.Renderer.Colors.Unknown4 = Unknown32BitColors4;
-
-            RedColorBitsOffset = 10;
-            GreenColorBitsSize = 5;
-        }
-    }
     // 0x60001440
     void ToggleRenderer(void)
     {
@@ -164,6 +130,130 @@ namespace RendererModule
                 State.Lambdas.Lambdas.LockWindow(FALSE);
             }
         }
+    }
+
+    // 0x600015b0
+    void SelectRendererColorMasks(const u32 bits)
+    {
+        if (bits == GRAPHICS_BITS_PER_PIXEL_16)
+        {
+            RedRendererColorMask = 0xf800;
+            GreenRendererColorMask = 0x7e0;
+            BlueRendererColorMask = 0x1f;
+            NonGreenRendererColorMask = 0xf81f;
+
+            State.Renderer.Colors.Unknown1 = Unknown16BitColors1;
+            State.Renderer.Colors.Unknown2 = Unknown16BitColors2;
+            State.Renderer.Colors.Unknown3 = Unknown16BitColors3;
+            State.Renderer.Colors.Unknown4 = Unknown16BitColors4;
+
+            RedColorBitsOffset = 11;
+            GreenColorBitsSize = 6;
+        }
+        else
+        {
+            RedRendererColorMask = 0x7c00;
+            GreenRendererColorMask = 0x3e0;
+            BlueRendererColorMask = 0x1f;
+            NonGreenRendererColorMask = 0x7c1f;
+
+            State.Renderer.Colors.Unknown1 = Unknown32BitColors1;
+            State.Renderer.Colors.Unknown2 = Unknown32BitColors2;
+            State.Renderer.Colors.Unknown3 = Unknown32BitColors3;
+            State.Renderer.Colors.Unknown4 = Unknown32BitColors4;
+
+            RedColorBitsOffset = 10;
+            GreenColorBitsSize = 5;
+        }
+    }
+
+    // 0x60001690
+    void InitializeGradients(void)
+    {
+        s32 value = RENDERER_GRADIENTS_MIN_VALUE;
+
+        for (u32 x = 0; x < RENDERER_GRADIENTS_COUNT; x++, value++)
+        {
+            if (value == 0)
+            {
+                Gradients[x] = 0.0f;
+                Gradient = &Gradients[x];
+            }
+            else
+            {
+                Gradients[x] = 1.0f / (f32)value;
+            }
+        }
+    }
+
+    // 0x60001910
+    void SelectRendererLambdas(void)
+    {
+        State.Renderer.Lambdas.Lambdas[0].Lambdas[0] = DrawTriangleTextureDefault;
+        State.Renderer.Lambdas.Lambdas[0].Lambdas[1] = DrawTriangleTextureDefault;
+        State.Renderer.Lambdas.Lambdas[0].Lambdas[2] = DrawTriangleTextureDefault;
+        State.Renderer.Lambdas.Lambdas[0].Lambdas[3] = DrawTriangleTextureDefault;
+        State.Renderer.Lambdas.Lambdas[0].Lambdas[4] = DrawTriangleTextureDefault;
+        State.Renderer.Lambdas.Lambdas[0].Lambdas[5] = DrawTriangleTextureDefault;
+        State.Renderer.Lambdas.Lambdas[0].Lambdas[6] = DrawTriangleTextureDefault;
+        State.Renderer.Lambdas.Lambdas[0].Lambdas[7] = DrawTriangleTextureDefault;
+
+        State.Renderer.Lambdas.Lambdas[1].Lambdas[0] = DrawTriangleNone;
+        State.Renderer.Lambdas.Lambdas[1].Lambdas[1] = FUN_6000fb60;
+        State.Renderer.Lambdas.Lambdas[1].Lambdas[2] = FUN_6000fb60;
+        State.Renderer.Lambdas.Lambdas[1].Lambdas[3] = FUN_6000f650;
+        State.Renderer.Lambdas.Lambdas[1].Lambdas[4] = FUN_6000f650;
+        State.Renderer.Lambdas.Lambdas[1].Lambdas[5] = FUN_60010080;
+        State.Renderer.Lambdas.Lambdas[1].Lambdas[6] = FUN_60010080;
+        State.Renderer.Lambdas.Lambdas[1].Lambdas[7] = FUN_6000f0f0;
+
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[0] = FUN_60012680;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[1] = FUN_60012680;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[2] = FUN_60012680;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[3] = FUN_60012680;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[4] = FUN_60012680;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[5] = FUN_60012680;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[6] = FUN_60012680;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[7] = FUN_60012680;
+
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[0] = FUN_60010dd0;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[1] = FUN_60010dd0;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[2] = FUN_60010dd0;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[3] = FUN_60010dd0;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[4] = FUN_60010dd0;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[5] = FUN_60010dd0;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[6] = FUN_60010dd0;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[7] = FUN_60010dd0;
+
+        State.Renderer.Lambdas.Lambdas[4].Lambdas[0] = DrawTriangleNone;
+        State.Renderer.Lambdas.Lambdas[4].Lambdas[1] = FUN_60008de0;
+        State.Renderer.Lambdas.Lambdas[4].Lambdas[2] = FUN_60008de0;
+        State.Renderer.Lambdas.Lambdas[4].Lambdas[3] = FUN_600084e0;
+        State.Renderer.Lambdas.Lambdas[4].Lambdas[4] = FUN_600084e0;
+        State.Renderer.Lambdas.Lambdas[4].Lambdas[5] = FUN_60007bd0;
+        State.Renderer.Lambdas.Lambdas[4].Lambdas[6] = FUN_60007bd0;
+        State.Renderer.Lambdas.Lambdas[4].Lambdas[7] = FUN_600072e0;
+
+        State.Renderer.Lambdas.Lambdas[5].Lambdas[0] = DrawTriangleNone;
+        State.Renderer.Lambdas.Lambdas[5].Lambdas[1] = FUN_600069c0;
+        State.Renderer.Lambdas.Lambdas[5].Lambdas[2] = FUN_600069c0;
+        State.Renderer.Lambdas.Lambdas[5].Lambdas[3] = FUN_600060d0;
+        State.Renderer.Lambdas.Lambdas[5].Lambdas[4] = FUN_600060d0;
+        State.Renderer.Lambdas.Lambdas[5].Lambdas[5] = FUN_600057c0;
+        State.Renderer.Lambdas.Lambdas[5].Lambdas[6] = FUN_600057c0;
+        State.Renderer.Lambdas.Lambdas[5].Lambdas[7] = FUN_60010590;
+
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[0] = FUN_600097e0;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[1] = FUN_600097e0;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[2] = FUN_600097e0;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[3] = FUN_600097e0;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[4] = FUN_600097e0;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[5] = FUN_600097e0;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[6] = FUN_600097e0;
+        State.Renderer.Lambdas.Lambdas[8].Lambdas[7] = FUN_600097e0;
+
+        State.Renderer.Lambdas.Active =
+            &State.Renderer.Lambdas.Lambdas[State.Renderer.Lambdas.Index + 1];
     }
 
     // 0x60001aa0

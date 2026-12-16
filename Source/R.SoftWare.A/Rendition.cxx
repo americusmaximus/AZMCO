@@ -31,36 +31,100 @@ using namespace RendererModuleValues;
 
 namespace RendererModule
 {
-    // 0x60015e90
-    void CalculateQuadColor(u32 color)
+    DrawTriangleStructure DrawTriangleParams;
+
+    void CalculateQuadColor(u32 color);
+    void DrawHorizontalLineTextureDefault(DrawTriangleStructure* params);
+
+    void DrawTriangleNone(RTLVX* a, RTLVX* b, RTLVX* c) {}
+
+    // 0x60015a70
+    void InitializeColorValues(void)
     {
-        const u32 calc = AcquireColorValue(color);
-
-        if (calc != State.Quad.Color)
         {
-            State.Quad.Color = calc;
+            u16* vs = State.Draw.Colors.Values2;
+            for (u32 x = 0; x < 32; x++, vs += 32)
+            {
+                u16* rvs = vs;
+                for (u32 xx = 0, value = 30; xx < 32; xx++, rvs++, value += x)
+                {
+                    const u16 current = value / 31;
+                    *rvs = (31 < current) ? 31 : current;
+                }
+            }
+        }
 
-            State.Quad.Colors[0] = 0;
-            State.Quad.Colors[1] = (u16)State.Renderer.Colors.Unknown1[8] & (calc >> 1);
-            State.Quad.Colors[2] = State.Quad.Colors[1];
+        {
+            u16* vs = State.Draw.Colors.Values1;
+            for (u32 x = 0; x < 32; x++, vs += 64)
+            {
+                u16* rvs = vs;
+                for (u32 xx = 0, value = 30; xx < 64; xx++, rvs++, value += x)
+                {
+                    const u16 current = value / 31;
+                    *rvs = (63 < current) ? 63 : current;
+                }
+            }
+        }
+    }
 
-            State.Quad.Colors[3] = State.Quad.Colors[1];
-            State.Quad.Colors[4] = State.Quad.Colors[1];
-            State.Quad.Colors[5] = State.Quad.Colors[1];
+    // 0x60015b10
+    void InitializeDrawColors(u32 color)
+    {
+        u32 alpha = (color >> 24) & 0xFF;
 
-            State.Quad.Colors[6] = State.Quad.Colors[1];
-            State.Quad.Colors[7] = State.Quad.Colors[1];
-            State.Quad.Colors[8] = State.Quad.Colors[1];
+        State.Draw.Colors.Red =
+            &State.Draw.Colors.Values2[((color >> 16 & 0xFF) * alpha) >> 6 & 0xFFFFFFE0];
 
-            State.Quad.Colors[9] =
-                ((u16)State.Renderer.Colors.Unknown3[4] & (calc >> 2)) + State.Quad.Colors[1];
-            State.Quad.Colors[10] = State.Quad.Colors[9];
-            State.Quad.Colors[11] = State.Quad.Colors[9];
 
-            State.Quad.Colors[12] = calc;
-            State.Quad.Colors[13] = calc;
-            State.Quad.Colors[14] = calc;
-            State.Quad.Colors[15] = calc;
+        State.Draw.Colors.Green =
+            State.DX.Surfaces.Bits == GRAPHICS_BITS_PER_PIXEL_15
+            ? &State.Draw.Colors.Values2[((color >> 8 & 0xFF) * alpha) >> 6 & 0xFFFFFFE0]
+            : &State.Draw.Colors.Values1[2 * (((color >> 8 & 0xFF) * alpha) >> 6 & 0xFFFFFFE0)];
+
+
+        State.Draw.Colors.Blue =
+            &State.Draw.Colors.Values2[((color & 0xFF) * alpha) >> 6 & 0xFFFFFFE0];
+    }
+
+    // 0x60015b90
+    void DrawHorizontalLineTextureDefault(DrawTriangleStructure* params)
+    {
+        u16* start = params->Start;
+        u16* end = params->End;
+
+        u32 currentU = params->CurrentU;
+        u32 currentV = params->CurrentV;
+        const u32 stepU = params->StepU;
+        const u32 stepV = params->StepV;
+
+        const u32 modifier = params->Modifier;
+        const u16* pixels = params->Pixels;
+
+        for (; start <= end; start++)
+        {
+            u32 pix = *start;
+            u32 tex = pixels[((currentV & modifier) + currentU) >> 15];
+
+            currentU += stepU;
+            currentV += stepV;
+
+            u32 red = (pix & RedRendererColorMask)
+                + (State.Draw.Colors.Red[(RedRendererColorMask & tex) >> ((u8)RedColorBitsOffset & 0x1F)] << ((u8)RedColorBitsOffset & 0x1F));
+
+            if (RedRendererColorMask < red) { red = RedRendererColorMask; }
+
+            u32 green = (pix & GreenRendererColorMask)
+                + (State.Draw.Colors.Green[(GreenRendererColorMask & tex) >> ((u8)GreenColorBitsSize & 0x1F)] << ((u8)GreenColorBitsSize & 0x1F));
+
+            if (GreenRendererColorMask < green) { green = GreenRendererColorMask; }
+
+            u32 blue = (pix & BlueRendererColorMask)
+                + State.Draw.Colors.Blue[BlueRendererColorMask & tex];
+
+            if (BlueRendererColorMask < blue) { blue = BlueRendererColorMask; }
+
+            *start = red | green | blue;
         }
     }
 
@@ -148,6 +212,39 @@ namespace RendererModule
                     surface += RendererSurfaceStride;
                 }
             }
+        }
+    }
+
+    // 0x60015e90
+    void CalculateQuadColor(u32 color)
+    {
+        const u32 calc = AcquireColorValue(color);
+
+        if (calc != State.Quad.Color)
+        {
+            State.Quad.Color = calc;
+
+            State.Quad.Colors[0] = 0;
+            State.Quad.Colors[1] = (u16)State.Renderer.Colors.Unknown1[8] & (calc >> 1);
+            State.Quad.Colors[2] = State.Quad.Colors[1];
+
+            State.Quad.Colors[3] = State.Quad.Colors[1];
+            State.Quad.Colors[4] = State.Quad.Colors[1];
+            State.Quad.Colors[5] = State.Quad.Colors[1];
+
+            State.Quad.Colors[6] = State.Quad.Colors[1];
+            State.Quad.Colors[7] = State.Quad.Colors[1];
+            State.Quad.Colors[8] = State.Quad.Colors[1];
+
+            State.Quad.Colors[9] =
+                ((u16)State.Renderer.Colors.Unknown3[4] & (calc >> 2)) + State.Quad.Colors[1];
+            State.Quad.Colors[10] = State.Quad.Colors[9];
+            State.Quad.Colors[11] = State.Quad.Colors[9];
+
+            State.Quad.Colors[12] = calc;
+            State.Quad.Colors[13] = calc;
+            State.Quad.Colors[14] = calc;
+            State.Quad.Colors[15] = calc;
         }
     }
 

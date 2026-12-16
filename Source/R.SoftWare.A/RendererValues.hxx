@@ -67,4 +67,7 @@ namespace RendererModuleValues
 
     extern u32 VertexColor;                 // 0x6002107c
     extern u32 VertexColorOptimized;        // 0x60021080
+
+    extern f32* Gradient;                   // 0x60021094
+    extern f32 Gradients[RENDERER_GRADIENTS_COUNT]; // 0x60a2c500
 }

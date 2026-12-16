@@ -58,6 +58,10 @@ SOFTWARE.
 #define MAX_RENDERER_LAMBDA_GROUP_ITEM_COUNT        12
 #define MAX_RENDERER_LAMBDA_ITEM_COUNT              8
 
+#define RENDERER_GRADIENTS_MIN_VALUE                (-480)
+#define RENDERER_GRADIENTS_MAX_VALUE                (480)
+#define RENDERER_GRADIENTS_COUNT                    (RENDERER_GRADIENTS_MAX_VALUE * 2)
+
 namespace Renderer
 {
     struct RendererTexture
@@ -74,6 +78,19 @@ namespace Renderer
         s32 PaletteCount;               // 0x24
         u32 Format2;                    // 0x28
         RendererTexture* Previous;      // 0x2C
+    };
+
+    struct DrawTriangleStructure
+    {
+        u16* Pixels;                    // 0x0
+        void* Palette;                  // 0x4
+        u32 Modifier;                   // 0x8
+        u16* Start;                     // 0xC
+        u16* End;                       // 0x10
+        s32 CurrentU;                   // 0x14
+        s32 CurrentV;                   // 0x18
+        s32 StepU;                      // 0x1C
+        s32 StepV;                      // 0x20
     };
 }
 
@@ -137,6 +154,19 @@ namespace RendererModule
                 IDirectDrawSurface4* Window; // 0x6002a57c
             } Surfaces;
         } DX;
+
+        struct
+        {
+            struct
+            {
+                u16* Red;           // 0x60a2aa44
+                u16* Green;         // 0x60a2aa48
+                u16* Blue;          // 0x60a2c260
+
+                u16 Values1[2048];  // 0x60a2aa60
+                u16 Values2[1024];  // 0x60a2ba60
+            } Colors;
+        } Draw;
 
         struct
         {
@@ -285,6 +315,8 @@ namespace RendererModule
 
     extern RendererModuleState State;
 
+    extern Renderer::DrawTriangleStructure DrawTriangleParams;  // 0x60a2a628
+
     void Message(const char* format, ...);
 
     void CalculateVertexColor(u32 color);
@@ -308,7 +340,6 @@ namespace RendererModule
     void InitializeRendererModuleSurfaceDescriptor(RendererModuleSurfaceDescriptor* self, const u32 width, const u32 height, const u32 bits);
     void ModifyRendererSurface(void);
     void ReleaseRendererDeviceSurfaces(void);
-    void SelectIndexedRendererLambdas(void);
     void SelectMainRendererLambdas(void);
     void SelectRendererColorMasks(const u32 bits);
     void SelectRendererMaterial(const u32 color);
@@ -325,10 +356,20 @@ namespace RendererModule
     void RendererSetTexturePixelsR5G6B5(u16* dst, const u16* src, const u32 count);
     BOOL RendererSetTexturePixelsR5G5B5(u16* dst, const u16* src, const u32 count);
 
+    void InitializeColorValues(void);
+    void InitializeDrawColors(u32 color);
+    void InitializeGradients(void);
+    void SelectIndexedRendererLambdas(void);
+    void SelectRendererLambdas(void);
+
+    void DrawTriangleNone(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c);
+
     void DrawQuadVertexColor(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c, Renderer::RTLVX* d);
     void DrawQuadColorMask1(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c, Renderer::RTLVX* d);
     void DrawQuadTextureDiagonal(Renderer::RTLVX* a, Renderer::RTLVX* c);
     void DrawQuadViewPortTexture(Renderer::RTLVX* vertex);
     void DrawQuadColorMask2(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c, Renderer::RTLVX* d);
     void DrawQuadColorMask3(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c, Renderer::RTLVX* d);
+
+    void DrawTriangleTextureDefault(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c);
 }
