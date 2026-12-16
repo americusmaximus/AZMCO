@@ -286,6 +286,9 @@ namespace RendererModule
                 f32 WidthRatio1;            // 0x60a2c2a0
                 u32 Height;                 // 0x60a2c2a4
             } Selected;
+
+            u32 V;                          // 0x60a2c27c
+            u32 U;                          // 0x60a2c280
         } Textures;
 
         struct
@@ -373,4 +376,6 @@ namespace RendererModule
     void DrawQuadColorMask3(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c, Renderer::RTLVX* d);
 
     void DrawTriangleTextureDefault(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c);
+
+    void DrawTriangleTextureBlendTransparentBlack1(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c);
 }

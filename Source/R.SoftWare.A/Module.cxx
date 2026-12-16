@@ -754,7 +754,7 @@ namespace RendererModule
 
     // 0x60003c10
     // a.k.a. THRASH_settexture
-    u32 SelectRenditionTexture(RendererTexture* tex)
+    u32 SelectTexture(RendererTexture* tex)
     {
         if (tex == NULL)
         {
@@ -774,6 +774,11 @@ namespace RendererModule
             State.Textures.Selected.Height = tex->Height;
 
             State.Renderer.Lambdas.Index = tex->Format1;
+
+            // The renderer uses the ratios as sort of pre-calculated values
+            // for the dx and dy in texture-related calculations by the rasterization functions.
+            // These are not used in re-implementation, given proper values are calculated within
+            // the methods when needed.
 
             State.Textures.Selected.WidthRatio1 = 1.0f / (State.Textures.Selected.WidthAsFloat * 2.0f);
             State.Textures.Selected.WidthRatio2 =

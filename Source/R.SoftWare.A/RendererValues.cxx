@@ -123,4 +123,6 @@ namespace RendererModuleValues
 
     f32* Gradient = &Gradients[RENDERER_GRADIENTS_MAX_VALUE];
     f32 Gradients[RENDERER_GRADIENTS_COUNT];
+
+    f64 DrawTriangleValue;
 }
