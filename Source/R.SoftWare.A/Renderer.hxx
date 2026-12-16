@@ -191,8 +191,8 @@ namespace RendererModule
             {
                 u32 Stride;             // 0x6002a500
                 u32 Length;             // 0x6002a504
-                u32 Width;              // 0x6002a508
-                u32 Height;             // 0x6002a50c
+                s32 Width;              // 0x6002a508
+                s32 Height;             // 0x6002a50c
                 void* Surface;          // 0x6002a510
             } Active;
 
@@ -221,8 +221,8 @@ namespace RendererModule
             struct
             {
                 u32 Length;             // 0x6002a4ec
-                u32 Width;              // 0x6002a4f0
-                u32 Height;             // 0x6002a4f4
+                s32 Width;              // 0x6002a4f0
+                s32 Height;             // 0x6002a4f4
             } Settings;
 
             // Contains doubled material color, example: (color << 16 | color)
@@ -355,6 +355,7 @@ namespace RendererModule
     BOOL RendererSetTexturePixelsA1R5G6B5(u16* dst, const u16* src, const u32 count);
     void RendererSetTexturePixelsR5G6B5(u16* dst, const u16* src, const u32 count);
     BOOL RendererSetTexturePixelsR5G5B5(u16* dst, const u16* src, const u32 count);
+    u32 ModifyRendererSurfaceContents(const u32 mode);
 
     void InitializeColorValues(void);
     void InitializeDrawColors(u32 color);

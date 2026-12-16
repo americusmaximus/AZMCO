@@ -1160,50 +1160,86 @@ namespace RendererModule
     {
         if (RendererSurfaceStride == State.Renderer.Active.Stride)
         {
-            RendererSurfaceStride = RendererSurfaceStride * 2;
+            RendererSurfaceStride = RendererSurfaceStride * sizeof(u16);
 
-            State.Renderer.Settings.Width = State.Renderer.Settings.Width * 2;
+            State.Renderer.Settings.Width = State.Renderer.Settings.Width * sizeof(u16);
 
-            State.Renderer.Settings.Height = State.Renderer.Settings.Height / 2;
+            State.Renderer.Settings.Height = State.Renderer.Settings.Height / sizeof(u16);
         }
     }
 
     // 0x60004510
-    u32 FUN_60004510(const u32 mode)
+    u32 ModifyRendererSurfaceContents(const u32 mode)
     {
         if (RendererSurfaceStride != State.Renderer.Active.Stride)
         {
             RendererSurfaceStride = State.Renderer.Active.Stride;
 
-            State.Renderer.Settings.Width = State.Renderer.Active.Width;
             State.Renderer.Settings.Height = State.Renderer.Active.Height;
+            State.Renderer.Settings.Width = State.Renderer.Active.Width;
 
-            if (mode == RENDERER_MODULE_STATE_RENDERER_MODE_3)
+            if (mode == RENDERER_MODULE_STATE_RENDERER_MODE_CLEAR)
             {
+                addr src = (addr)State.Renderer.Surface.Surface;
+                addr dst = (addr)State.Renderer.Surface.Surface + State.Renderer.Active.Stride;
 
-                TODO
+                for (s32 y = 0; y < State.Renderer.Settings.Height; y++)
+                {
+                    CopyMemory((void*)dst, (void*)src, State.Renderer.Settings.Width * sizeof(u16));
+
+                    src += RendererSurfaceStride * sizeof(u16);
+                    dst += RendererSurfaceStride * sizeof(u16);
+                }
             }
-
-            if (mode == RENDERER_MODULE_STATE_RENDERER_MODE_2)
+            else if (mode == RENDERER_MODULE_STATE_RENDERER_MODE_COPY)
             {
-                TODO
+                addr surface = (addr)State.Renderer.Surface.Surface + State.Renderer.Active.Stride;
+
+                for (s32 y = 0; y < State.Renderer.Settings.Height; y++)
+                {
+                    ZeroMemory((void*)surface, State.Renderer.Settings.Width * sizeof(u16));
+
+                    surface += RendererSurfaceStride * sizeof(u16);
+                }
             }
-
-
-            if (mode == RENDERER_MODULE_STATE_RENDERER_MODE_1)
+            else if (mode == RENDERER_MODULE_STATE_RENDERER_MODE_MERGE)
             {
-                TODO
+                const u32 mask =
+                    State.DX.Surfaces.Bits == GRAPHICS_BITS_PER_PIXEL_16
+                    ? 0xF7DEF7DE : 0x7BDE7BDE;
+
+                addr src1 = (addr)State.Renderer.Surface.Surface;
+                addr src2 = (addr)State.Renderer.Surface.Surface + State.Renderer.Active.Stride * sizeof(u16);
+
+                addr dst = (addr)State.Renderer.Surface.Surface + State.Renderer.Active.Stride;
+
+                for (s32 y = 0; y < State.Renderer.Settings.Height; y++)
+                {
+                    u32* src1_pixels = (u32*)src1;
+                    u32* src2_pixels = (u32*)src1;
+                    u32* dst_pixels = (u32*)dst;
+
+                    for (s32 x = 0; x < State.Renderer.Settings.Width; x += 2)
+                    {
+                        *dst_pixels++ = (((*src1_pixels++) & mask) >> 1) + (((*src1_pixels++) & mask) >> 1);
+                    }
+
+                    src1 += RendererSurfaceStride * sizeof(u16);
+                    src2 += RendererSurfaceStride * sizeof(u16);
+
+                    dst += RendererSurfaceStride * sizeof(u16);
+                }
             }
         }
 
-        return State.Renderer.Active.Stride;
+        return State.Renderer.Settings.Height;
     }
 
     // 0x600046e0
     void ResetSelectedTexture()
     {
         SelectBasicRendererState(RENDERER_MODULE_STATE_55, (void*)(DAT_60a2a5d0 + 1));
-        SelectState(RENDERER_MODULE_STATE_SELECT_TEXTURE, (void*)0);
+        SelectState(RENDERER_MODULE_STATE_SELECT_TEXTURE, NULL);
     }
 
     // 0x60004700

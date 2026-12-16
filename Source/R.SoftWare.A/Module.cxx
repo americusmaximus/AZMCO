@@ -353,12 +353,9 @@ namespace RendererModule
     // a.k.a. THRASH_flushwindow
     DLLAPI u32 STDCALLAPI FlushGameWindow(void)
     {
-        if (State.Renderer.Surface.Mode != RENDERER_MODULE_STATE_RENDERER_MODE_0)
-        {
-            return FUN_60004510(State.Renderer.Surface.Mode);
-        }
-
-        return RENDERER_MODULE_FAILURE;
+        return State.Renderer.Surface.Mode != RENDERER_MODULE_STATE_RENDERER_MODE_NONE
+            ? ModifyRendererSurfaceContents(State.Renderer.Surface.Mode)
+            : RENDERER_MODULE_FAILURE;
     }
 
     // 0x60002490
@@ -400,9 +397,9 @@ namespace RendererModule
     {
         if (State.DX.Surfaces.Window == State.DX.Surfaces.Active[2])
         {
-            if (State.Renderer.Surface.Mode != RENDERER_MODULE_STATE_RENDERER_MODE_0)
+            if (State.Renderer.Surface.Mode != RENDERER_MODULE_STATE_RENDERER_MODE_NONE)
             {
-                FUN_60004510(RENDERER_MODULE_STATE_RENDERER_MODE_0);
+                ModifyRendererSurfaceContents(RENDERER_MODULE_STATE_RENDERER_MODE_NONE);
             }
 
             State.Lock.State.Data = AcquireRendererSurface();
@@ -650,7 +647,7 @@ namespace RendererModule
 
             SelectRendererColorMasks(State.DX.Surfaces.Bits);
 
-            if (State.Renderer.Surface.Mode != RENDERER_MODULE_STATE_RENDERER_MODE_0) { ModifyRendererSurface(); }
+            if (State.Renderer.Surface.Mode != RENDERER_MODULE_STATE_RENDERER_MODE_NONE) { ModifyRendererSurface(); }
 
             SelectRendererStateValue(state, value);
 
@@ -1078,7 +1075,7 @@ namespace RendererModule
 
             SelectRendererColorMasks(State.DX.Bits);
 
-            if (State.Renderer.Surface.Mode != RENDERER_MODULE_STATE_RENDERER_MODE_0) { ModifyRendererSurface(); }
+            if (State.Renderer.Surface.Mode != RENDERER_MODULE_STATE_RENDERER_MODE_NONE) { ModifyRendererSurface(); }
         }
 
         SelectRendererStateValue(RENDERER_MODULE_STATE_SELECT_GAME_WINDOW_INDEX, (void*)indx);
