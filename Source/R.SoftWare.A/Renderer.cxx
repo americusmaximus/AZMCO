@@ -237,8 +237,8 @@ namespace RendererModule
         State.Renderer.Lambdas.Lambdas[5].Lambdas[0] = DrawTriangleNone;
         State.Renderer.Lambdas.Lambdas[5].Lambdas[1] = FUN_600069c0;
         State.Renderer.Lambdas.Lambdas[5].Lambdas[2] = FUN_600069c0;
-        State.Renderer.Lambdas.Lambdas[5].Lambdas[3] = FUN_600060d0;
-        State.Renderer.Lambdas.Lambdas[5].Lambdas[4] = FUN_600060d0;
+        State.Renderer.Lambdas.Lambdas[5].Lambdas[3] = DrawTriangleTextureBlend2;
+        State.Renderer.Lambdas.Lambdas[5].Lambdas[4] = DrawTriangleTextureBlend2;
         State.Renderer.Lambdas.Lambdas[5].Lambdas[5] = DrawTriangleTextureBlend3;
         State.Renderer.Lambdas.Lambdas[5].Lambdas[6] = DrawTriangleTextureBlend3;
         State.Renderer.Lambdas.Lambdas[5].Lambdas[7] = FUN_60010590;
