@@ -207,23 +207,23 @@ namespace RendererModule
         State.Renderer.Lambdas.Lambdas[1].Lambdas[6] = DrawTriangleUnknownMask1;
         State.Renderer.Lambdas.Lambdas[1].Lambdas[7] = FUN_6000f0f0;
 
-        State.Renderer.Lambdas.Lambdas[2].Lambdas[0] = FUN_60012680;
-        State.Renderer.Lambdas.Lambdas[2].Lambdas[1] = FUN_60012680;
-        State.Renderer.Lambdas.Lambdas[2].Lambdas[2] = FUN_60012680;
-        State.Renderer.Lambdas.Lambdas[2].Lambdas[3] = FUN_60012680;
-        State.Renderer.Lambdas.Lambdas[2].Lambdas[4] = FUN_60012680;
-        State.Renderer.Lambdas.Lambdas[2].Lambdas[5] = FUN_60012680;
-        State.Renderer.Lambdas.Lambdas[2].Lambdas[6] = FUN_60012680;
-        State.Renderer.Lambdas.Lambdas[2].Lambdas[7] = FUN_60012680;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[0] = DrawTriangleTextureVertexColorGradient3;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[1] = DrawTriangleTextureVertexColorGradient3;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[2] = DrawTriangleTextureVertexColorGradient3;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[3] = DrawTriangleTextureVertexColorGradient3;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[4] = DrawTriangleTextureVertexColorGradient3;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[5] = DrawTriangleTextureVertexColorGradient3;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[6] = DrawTriangleTextureVertexColorGradient3;
+        State.Renderer.Lambdas.Lambdas[2].Lambdas[7] = DrawTriangleTextureVertexColorGradient3;
 
-        State.Renderer.Lambdas.Lambdas[3].Lambdas[0] = FUN_60010dd0;
-        State.Renderer.Lambdas.Lambdas[3].Lambdas[1] = FUN_60010dd0;
-        State.Renderer.Lambdas.Lambdas[3].Lambdas[2] = FUN_60010dd0;
-        State.Renderer.Lambdas.Lambdas[3].Lambdas[3] = FUN_60010dd0;
-        State.Renderer.Lambdas.Lambdas[3].Lambdas[4] = FUN_60010dd0;
-        State.Renderer.Lambdas.Lambdas[3].Lambdas[5] = FUN_60010dd0;
-        State.Renderer.Lambdas.Lambdas[3].Lambdas[6] = FUN_60010dd0;
-        State.Renderer.Lambdas.Lambdas[3].Lambdas[7] = FUN_60010dd0;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[0] = DrawTriangleTextureVertexColorGradient1;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[1] = DrawTriangleTextureVertexColorGradient1;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[2] = DrawTriangleTextureVertexColorGradient1;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[3] = DrawTriangleTextureVertexColorGradient1;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[4] = DrawTriangleTextureVertexColorGradient1;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[5] = DrawTriangleTextureVertexColorGradient1;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[6] = DrawTriangleTextureVertexColorGradient1;
+        State.Renderer.Lambdas.Lambdas[3].Lambdas[7] = DrawTriangleTextureVertexColorGradient1;
 
         State.Renderer.Lambdas.Lambdas[4].Lambdas[0] = DrawTriangleNone;
         State.Renderer.Lambdas.Lambdas[4].Lambdas[1] = DrawTriangleTextureBlendTransparentBlack1;
