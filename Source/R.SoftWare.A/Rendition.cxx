@@ -53,9 +53,7 @@ using namespace RendererModuleValues;
 
 namespace RendererModule
 {
-    s32 VertexColorIncrement;   // 0x60a2c278
-
-    DrawTriangleStructure DrawTriangleParams;   // 0x60a2a628
+    DrawTriangleStructure DrawTriangleParams;
 
     void CalculateQuadColor(u32 color);
 

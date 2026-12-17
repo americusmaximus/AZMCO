@@ -72,4 +72,6 @@ namespace RendererModuleValues
     extern f32 Gradients[RENDERER_GRADIENTS_COUNT];                     // 0x60a2c500
 
     extern f64 DrawTriangleValue;           // 0x60a2c270
+
+    extern u32 VertexColorIncrement;        // 0x60a2c278
 }

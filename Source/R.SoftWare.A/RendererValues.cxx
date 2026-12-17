@@ -48,6 +48,10 @@ namespace RendererModuleValues
 
     s32 RendererDeviceIndex = DEFAULT_DEVICE_INDEX;
 
+    f64 DrawTriangleValue;
+
+    u32 VertexColorIncrement;
+
     RendererModuleDescriptor ModuleDescriptor;
 
     u32 VertexColor = 0x000F;
@@ -123,6 +127,4 @@ namespace RendererModuleValues
 
     f32* Gradient = &Gradients[RENDERER_GRADIENTS_MAX_VALUE];
     f32 Gradients[RENDERER_GRADIENTS_COUNT];
-
-    f64 DrawTriangleValue;
 }

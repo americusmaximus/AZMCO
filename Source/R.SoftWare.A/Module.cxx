@@ -427,34 +427,35 @@ namespace RendererModule
 
             State.Lambdas.Lambdas.LockWindow(TRUE);
 
+            State.Lock.Surface = State.DX.Surfaces.Window;
+
             DDSURFACEDESC2 desc;
             ZeroMemory(&desc, sizeof(DDSURFACEDESC2));
 
             desc.dwSize = sizeof(DDSURFACEDESC2);
 
-            State.Lock.Surface = State.DX.Surfaces.Window;
-
             State.DX.Code = State.DX.Surfaces.Window->Lock(NULL, &desc, DDLOCK_NOSYSLOCK | DDLOCK_WAIT, NULL);
 
-            if (State.DX.Code != DD_OK) { return NULL; }
-
-            State.Lock.State.Data = (void*)((addr)desc.lpSurface + (addr)(rect.left * sizeof(u16) + rect.top * desc.lPitch));
-
-            State.Lock.State.Width = State.Window.Width;
-            State.Lock.State.Height = State.Window.Height;
-
-            State.Lock.State.Stride = desc.lPitch;
-
-            if (desc.ddpfPixelFormat.dwRGBBitCount == GRAPHICS_BITS_PER_PIXEL_16)
+            if (State.DX.Code == DD_OK)
             {
-                State.Lock.State.Format = desc.ddpfPixelFormat.dwGBitMask == 0x7e0
-                    ? RENDERER_PIXEL_FORMAT_R5G6B5 : RENDERER_PIXEL_FORMAT_R5G5B5;
+                State.Lock.State.Data = (void*)((addr)desc.lpSurface + (addr)(rect.left * sizeof(u16) + rect.top * desc.lPitch));
+
+                State.Lock.State.Width = State.Window.Width;
+                State.Lock.State.Height = State.Window.Height;
+
+                State.Lock.State.Stride = desc.lPitch;
+
+                if (desc.ddpfPixelFormat.dwRGBBitCount == GRAPHICS_BITS_PER_PIXEL_16)
+                {
+                    State.Lock.State.Format = desc.ddpfPixelFormat.dwGBitMask == 0x7e0
+                        ? RENDERER_PIXEL_FORMAT_R5G6B5 : RENDERER_PIXEL_FORMAT_R5G5B5;
+                }
+                else if (desc.ddpfPixelFormat.dwRGBBitCount == GRAPHICS_BITS_PER_PIXEL_32) { State.Lock.State.Format = RENDERER_PIXEL_FORMAT_R8G8B8; }
+
+                State.Lock.IsActive = TRUE;
+
+                return &State.Lock.State;
             }
-            else if (desc.ddpfPixelFormat.dwRGBBitCount == GRAPHICS_BITS_PER_PIXEL_32) { State.Lock.State.Format = RENDERER_PIXEL_FORMAT_R8G8B8; }
-
-            State.Lock.IsActive = TRUE;
-
-            return &State.Lock.State;
         }
 
         return NULL;
