@@ -231,8 +231,8 @@ namespace RendererModule
         }
         else if (mode == 1) // TODO
         {
-            State.Renderer.Lambdas.Lambdas[4].Lambdas[3] = FUN_6000bb60;
-            State.Renderer.Lambdas.Lambdas[4].Lambdas[4] = FUN_6000bb60;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[3] = DrawTriangleTextureBlendColorMask2Version1;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[4] = DrawTriangleTextureBlendColorMask2Version1;
             State.Renderer.Lambdas.Lambdas[4].Lambdas[5] = FUN_6000b2e0;
             State.Renderer.Lambdas.Lambdas[4].Lambdas[6] = FUN_6000b2e0;
             State.Renderer.Lambdas.Lambdas[4].Lambdas[7] = FUN_6000a9a0;
@@ -260,8 +260,8 @@ namespace RendererModule
         }
         else if (mode == 1) // TODO
         {
-            State.Renderer.Lambdas.Lambdas[5].Lambdas[3] = FUN_6000de50;
-            State.Renderer.Lambdas.Lambdas[5].Lambdas[4] = FUN_6000de50;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[3] = DrawTriangleTextureBlendColorMask2Version2;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[4] = DrawTriangleTextureBlendColorMask2Version2;
             State.Renderer.Lambdas.Lambdas[5].Lambdas[5] = FUN_6000d4e0;
             State.Renderer.Lambdas.Lambdas[5].Lambdas[6] = FUN_6000d4e0;
             State.Renderer.Lambdas.Lambdas[5].Lambdas[7] = FUN_6000cc60;
