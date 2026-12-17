@@ -159,6 +159,17 @@ namespace RendererModule
         {
             struct
             {
+                struct
+                {
+                    u32 Blue;       // 0x60a2a618
+                    u32 Green;      // 0x60a2a61c
+                    u32 Red;        // 0x60a2a620
+                } Delta;
+
+                u32 Green;          // 0x60a2a60c
+                u32 Blue;           // 0x60a2a610
+                u32 Red;            // 0x60a2a614
+
                 u16* Reds;          // 0x60a2aa44
                 u16* Greens;        // 0x60a2aa48
                 u16* Blues;         // 0x60a2c260
@@ -406,4 +417,6 @@ namespace RendererModule
     void DrawTriangleTextureVertexColorGradient2(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c);
     void DrawTriangleTextureVertexColorGradient3(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c);
     void DrawTriangleTextureVertexColorGradient4(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c);
+
+    void DrawTriangleVertexColor16Bit(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c);
 }
