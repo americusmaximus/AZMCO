@@ -744,7 +744,7 @@ namespace RendererModule
 
     // 0x60003c10
     // a.k.a. THRASH_settexture
-    u32 SelectTexture(RendererTexture* tex)
+    DLLAPI u32 STDCALLAPI SelectTexture(RendererTexture* tex)
     {
         if (tex == NULL)
         {

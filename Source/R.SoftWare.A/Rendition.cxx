@@ -5921,17 +5921,17 @@ namespace RendererModule
     {
         u32 alpha = (color >> 24) & 0xFF;
 
-        State.Draw.Colors.Red =
+        State.Draw.Colors.Reds =
             &State.Draw.Colors.Values2[((color >> 16 & 0xFF) * alpha) >> 6 & 0xFFFFFFE0];
 
 
-        State.Draw.Colors.Green =
+        State.Draw.Colors.Greens =
             State.DX.Surfaces.Bits == GRAPHICS_BITS_PER_PIXEL_15
             ? &State.Draw.Colors.Values2[((color >> 8 & 0xFF) * alpha) >> 6 & 0xFFFFFFE0]
             : &State.Draw.Colors.Values1[2 * (((color >> 8 & 0xFF) * alpha) >> 6 & 0xFFFFFFE0)];
 
 
-        State.Draw.Colors.Blue =
+        State.Draw.Colors.Blues =
             &State.Draw.Colors.Values2[((color & 0xFF) * alpha) >> 6 & 0xFFFFFFE0];
     }
 
@@ -5958,17 +5958,17 @@ namespace RendererModule
             currentV += stepV;
 
             u32 red = (pix & RedRendererColorMask)
-                + (State.Draw.Colors.Red[(RedRendererColorMask & tex) >> ((u8)RedColorBitsOffset & 0x1F)] << ((u8)RedColorBitsOffset & 0x1F));
+                + (State.Draw.Colors.Reds[(RedRendererColorMask & tex) >> ((u8)RedColorBitsOffset & 0x1F)] << ((u8)RedColorBitsOffset & 0x1F));
 
             if (RedRendererColorMask < red) { red = RedRendererColorMask; }
 
             u32 green = (pix & GreenRendererColorMask)
-                + (State.Draw.Colors.Green[(GreenRendererColorMask & tex) >> ((u8)GreenColorBitsSize & 0x1F)] << ((u8)GreenColorBitsSize & 0x1F));
+                + (State.Draw.Colors.Greens[(GreenRendererColorMask & tex) >> ((u8)GreenColorBitsSize & 0x1F)] << ((u8)GreenColorBitsSize & 0x1F));
 
             if (GreenRendererColorMask < green) { green = GreenRendererColorMask; }
 
             u32 blue = (pix & BlueRendererColorMask)
-                + State.Draw.Colors.Blue[BlueRendererColorMask & tex];
+                + State.Draw.Colors.Blues[BlueRendererColorMask & tex];
 
             if (BlueRendererColorMask < blue) { blue = BlueRendererColorMask; }
 

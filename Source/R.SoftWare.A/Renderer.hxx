@@ -159,9 +159,9 @@ namespace RendererModule
         {
             struct
             {
-                u16* Red;           // 0x60a2aa44
-                u16* Green;         // 0x60a2aa48
-                u16* Blue;          // 0x60a2c260
+                u16* Reds;          // 0x60a2aa44
+                u16* Greens;        // 0x60a2aa48
+                u16* Blues;         // 0x60a2c260
 
                 u16 Values1[2048];  // 0x60a2aa60
                 u16 Values2[1024];  // 0x60a2ba60
