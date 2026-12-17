@@ -35,10 +35,10 @@ namespace RendererModuleValues
 
     extern u32 RendererSurfaceStride; // 0x60021074
 
-    extern u32 Unknown32BitColors1[MAX_UNKNOWN_COLOR_ARRAY_COUNT]; // 0x60021098
-    extern u32 Unknown32BitColors2[MAX_UNKNOWN_COLOR_ARRAY_COUNT]; // 0x60021118
-    extern u32 Unknown32BitColors3[MAX_UNKNOWN_COLOR_ARRAY_COUNT]; // 0x600210d8
-    extern u32 Unknown32BitColors4[MAX_UNKNOWN_COLOR_ARRAY_COUNT]; // 0x60021158
+    extern u32 Unknown15BitColors1[MAX_UNKNOWN_COLOR_ARRAY_COUNT]; // 0x60021098
+    extern u32 Unknown15BitColors2[MAX_UNKNOWN_COLOR_ARRAY_COUNT]; // 0x60021118
+    extern u32 Unknown15BitColors3[MAX_UNKNOWN_COLOR_ARRAY_COUNT]; // 0x600210d8
+    extern u32 Unknown15BitColors4[MAX_UNKNOWN_COLOR_ARRAY_COUNT]; // 0x60021158
 
     extern u32 Unknown16BitColors1[MAX_UNKNOWN_COLOR_ARRAY_COUNT]; // 0x60021198
     extern u32 Unknown16BitColors2[MAX_UNKNOWN_COLOR_ARRAY_COUNT]; // 0x60021218
