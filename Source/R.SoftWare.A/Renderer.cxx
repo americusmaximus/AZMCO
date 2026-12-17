@@ -238,8 +238,8 @@ namespace RendererModule
             State.Renderer.Lambdas.Lambdas[4].Lambdas[7] = FUN_6000a9a0;
 
             State.Renderer.Lambdas.Lambdas[4].Lambdas[0] = DrawTriangleNone;
-            State.Renderer.Lambdas.Lambdas[4].Lambdas[1] = FUN_6000c3e0;
-            State.Renderer.Lambdas.Lambdas[4].Lambdas[2] = FUN_6000c3e0;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[1] = DrawTriangleTextureBlendColorMask1Version1;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[2] = DrawTriangleTextureBlendColorMask1Version1;
         }
     }
 
@@ -267,8 +267,8 @@ namespace RendererModule
             State.Renderer.Lambdas.Lambdas[5].Lambdas[7] = FUN_6000cc60;
 
             State.Renderer.Lambdas.Lambdas[5].Lambdas[0] = DrawTriangleNone;
-            State.Renderer.Lambdas.Lambdas[5].Lambdas[1] = FUN_6000e7a0;
-            State.Renderer.Lambdas.Lambdas[5].Lambdas[2] = FUN_6000e7a0;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[1] = DrawTriangleTextureBlendColorMask1Version2;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[2] = DrawTriangleTextureBlendColorMask1Version2;
         }
     }
 
