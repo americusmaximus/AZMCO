@@ -985,9 +985,9 @@ namespace RendererModule
                     if (RendererSetTexturePixelsA1R5G6B5(tex->Pixels, (u16*)pixels, tex->Size / sizeof(u16)))
                     {
                         tex->Format1 = RENDERER_PIXEL_FORMAT_R5G5B5;
-
-                        break;
                     }
+
+                    break;
                 }
 
                 CopyMemory(tex->Pixels, pixels, tex->Size);
