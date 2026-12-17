@@ -365,6 +365,11 @@ namespace RendererModule
     void InitializeGradients(void);
     void SelectIndexedRendererLambdas(void);
     void SelectRendererLambdas(void);
+    void SetRendererShadeMode(const u32 mode);
+    void SetRendererUnknownMode1(const u32 mode);
+    void SetRendererUnknownMode2(const u32 mode);
+    void SetRendererUnknownMode3(const u32 mode);
+    void SetRendererUnknownMode5(const u32 mode);
 
     void DrawTriangleNone(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c);
     void DrawTriangleVertexColor(Renderer::RTLVX* a, Renderer::RTLVX* b, Renderer::RTLVX* c);

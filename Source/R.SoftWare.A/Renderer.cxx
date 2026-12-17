@@ -186,6 +186,153 @@ namespace RendererModule
         }
     }
 
+    // 0x600016e0
+    void SetRendererUnknownMode1(const u32 mode)
+    {
+        if (mode == 0) // TODO
+        {
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[0] = DrawTriangleTextureBlendColorMask5;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[1] = DrawTriangleTextureBlendColorMask5;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[2] = DrawTriangleTextureBlendColorMask5;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[3] = DrawTriangleTextureBlendColorMask5;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[4] = DrawTriangleTextureBlendColorMask5;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[5] = DrawTriangleTextureBlendColorMask5;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[6] = DrawTriangleTextureBlendColorMask5;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[7] = DrawTriangleTextureBlendColorMask5;
+        }
+        else if (mode == 1) // TODO
+        {
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[0] = FUN_6000a060;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[1] = FUN_6000a060;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[2] = FUN_6000a060;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[3] = FUN_6000a060;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[4] = FUN_6000a060;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[5] = FUN_6000a060;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[6] = FUN_6000a060;
+            State.Renderer.Lambdas.Lambdas[8].Lambdas[7] = FUN_6000a060;
+        }
+    }
+
+    // 0x60001730
+    void SetRendererUnknownMode2(const u32 mode)
+    {
+        if (mode == 0) // TODO
+        {
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[3] = DrawTriangleTextureBlendTransparentBlack2;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[4] = DrawTriangleTextureBlendTransparentBlack2;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[5] = DrawTriangleTextureBlendTransparentBlack3;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[6] = DrawTriangleTextureBlendTransparentBlack3;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[7] = DrawTriangleTextureBlendTransparentBlack4;
+
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[0] = DrawTriangleNone;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[1] = DrawTriangleTextureBlendTransparentBlack1;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[2] = DrawTriangleTextureBlendTransparentBlack1;
+
+        }
+        else if (mode == 1) // TODO
+        {
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[3] = FUN_6000bb60;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[4] = FUN_6000bb60;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[5] = FUN_6000b2e0;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[6] = FUN_6000b2e0;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[7] = FUN_6000a9a0;
+
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[0] = DrawTriangleNone;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[1] = FUN_6000c3e0;
+            State.Renderer.Lambdas.Lambdas[4].Lambdas[2] = FUN_6000c3e0;
+        }
+    }
+
+    // 0x600017b0
+    void SetRendererUnknownMode3(const u32 mode)
+    {
+        if (mode == 0) // TODO
+        {
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[3] = DrawTriangleTextureBlend2;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[4] = DrawTriangleTextureBlend2;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[5] = DrawTriangleTextureBlend3;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[6] = DrawTriangleTextureBlend3;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[7] = DrawTriangleTextureBlend4;
+
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[0] = DrawTriangleNone;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[1] = DrawTriangleTextureBlend1;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[2] = DrawTriangleTextureBlend1;
+        }
+        else if (mode == 1) // TODO
+        {
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[3] = FUN_6000de50;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[4] = FUN_6000de50;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[5] = FUN_6000d4e0;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[6] = FUN_6000d4e0;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[7] = FUN_6000cc60;
+
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[0] = DrawTriangleNone;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[1] = FUN_6000e7a0;
+            State.Renderer.Lambdas.Lambdas[5].Lambdas[2] = FUN_6000e7a0;
+        }
+    }
+
+    // 0x60001830
+    void SetRendererUnknownMode5(const u32 mode)
+    {
+        if (mode == 0) // TODO
+        {
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[0] = DrawTriangleTextureVertexColorGradient1;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[1] = DrawTriangleTextureVertexColorGradient1;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[2] = DrawTriangleTextureVertexColorGradient1;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[3] = DrawTriangleTextureVertexColorGradient1;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[4] = DrawTriangleTextureVertexColorGradient1;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[5] = DrawTriangleTextureVertexColorGradient1;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[6] = DrawTriangleTextureVertexColorGradient1;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[7] = DrawTriangleTextureVertexColorGradient1;
+
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[0] = DrawTriangleTextureVertexColorGradient3;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[1] = DrawTriangleTextureVertexColorGradient3;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[2] = DrawTriangleTextureVertexColorGradient3;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[3] = DrawTriangleTextureVertexColorGradient3;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[4] = DrawTriangleTextureVertexColorGradient3;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[5] = DrawTriangleTextureVertexColorGradient3;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[6] = DrawTriangleTextureVertexColorGradient3;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[7] = DrawTriangleTextureVertexColorGradient3;
+
+        }
+        else
+        {
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[0] = DrawTriangleTextureVertexColorGradient2;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[1] = DrawTriangleTextureVertexColorGradient2;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[2] = DrawTriangleTextureVertexColorGradient2;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[3] = DrawTriangleTextureVertexColorGradient2;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[4] = DrawTriangleTextureVertexColorGradient2;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[5] = DrawTriangleTextureVertexColorGradient2;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[6] = DrawTriangleTextureVertexColorGradient2;
+            State.Renderer.Lambdas.Lambdas[3].Lambdas[7] = DrawTriangleTextureVertexColorGradient2;
+
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[0] = DrawTriangleTextureVertexColorGradient4;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[1] = DrawTriangleTextureVertexColorGradient4;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[2] = DrawTriangleTextureVertexColorGradient4;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[3] = DrawTriangleTextureVertexColorGradient4;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[4] = DrawTriangleTextureVertexColorGradient4;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[5] = DrawTriangleTextureVertexColorGradient4;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[6] = DrawTriangleTextureVertexColorGradient4;
+            State.Renderer.Lambdas.Lambdas[2].Lambdas[7] = DrawTriangleTextureVertexColorGradient4;
+        }
+    }
+
+    // 0x600018d0
+    void SetRendererShadeMode(const u32 mode)
+    {
+        if (mode == RENDERER_MODULE_SHADE_FLAT)
+        {
+            State.Renderer.Lambdas.Lambdas[1].Lambdas[7] = DrawTriangleVertexColor;
+        }
+        else
+        {
+            State.Renderer.Lambdas.Lambdas[1].Lambdas[7] =
+                State.DX.Surfaces.Bits == GRAPHICS_BITS_PER_PIXEL_16
+                ? DrawTriangleVertexColor16Bit : DrawTriangleVertexColor15Bit;
+        }
+    }
+
     // 0x60001910
     void SelectRendererLambdas(void)
     {

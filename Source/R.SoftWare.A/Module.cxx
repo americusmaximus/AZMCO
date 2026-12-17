@@ -589,24 +589,14 @@ namespace RendererModule
         case RENDERER_MODULE_STATE_SELECT_LOCK_WINDOW_LAMBDA: { return RENDERER_MODULE_FAILURE; }
         case RENDERER_MODULE_STATE_SELECT_SHADE_STATE:
         {
-            switch ((u32)value)
+            const u32 mode = (u32)value;
+            if (mode == RENDERER_MODULE_SHADE_FLAT
+                || mode == RENDERER_MODULE_SHADE_GOURAUD)
             {
-            case RENDERER_MODULE_SHADE_FLAT:
-            {
-                SelectRendererShadeMode(RENDERER_MODULE_SHADE_FLAT);
-                SelectRendererStateValue(state, (void*)RENDERER_MODULE_SHADE_FLAT);
+                SetRendererShadeMode(mode);
+            }
 
-                break;
-            }
-            case RENDERER_MODULE_SHADE_GOURAUD:
-            {
-                SelectRendererShadeMode(RENDERER_MODULE_SHADE_GOURAUD);
-                SelectRendererStateValue(state, (void*)RENDERER_MODULE_SHADE_GOURAUD);
-
-                break;
-            }
-            default: { SelectRendererStateValue(state, value); break; }
-            }
+            SelectRendererStateValue(state, value);
 
             return RENDERER_MODULE_SUCCESS;
         }
@@ -655,9 +645,9 @@ namespace RendererModule
         }
         case RENDERER_MODULE_STATE_SELECT_BLEND_STATE:
         {
-            FUN_600016e0(value);
-            FUN_60001730(value);
-            FUN_600017b0(value);
+            SetRendererUnknownMode1((u32)value);
+            SetRendererUnknownMode2((u32)value);
+            SetRendererUnknownMode3((u32)value);
 
             Idle();
 
@@ -667,9 +657,9 @@ namespace RendererModule
         }
         case RENDERER_MODULE_STATE_SELECT_RENDERER_LAMBDAS:
         {
-            if ((u32)value != RENDERER_MODULE_STATE_RENDERER_LAMBDAS_DEFAULT)
+            if ((u32)value != GRAPCHICS_COLOR_BLACK)
             {
-                FUN_60015b10(value);
+                InitializeDrawColors((u32)value);
                 SelectMainRendererLambdas();
             }
             else { SelectIndexedRendererLambdas(); }
@@ -724,7 +714,7 @@ namespace RendererModule
         }
         case RENDERER_MODULE_STATE_707:
         {
-            FUN_60001830(value);
+            SetRendererUnknownMode5((u32)value);
             SelectRendererStateValue(RENDERER_MODULE_STATE_707, value);
 
             return RENDERER_MODULE_SUCCESS;
