@@ -982,7 +982,7 @@ namespace RendererModule
             {
                 if (tex->Format1 != RENDERER_PIXEL_FORMAT_R5G6B5)
                 {
-                    if (RendererSetTexturePixelsA1R5G6B5(tex->Pixels, (u16*)pixels, tex->Size / sizeof(u16)))
+                    if (RendererSetTexturePixelsA1R5G5B5(tex->Pixels, (u16*)pixels, tex->Size / sizeof(u16)))
                     {
                         tex->Format1 = RENDERER_PIXEL_FORMAT_R5G5B5;
                     }

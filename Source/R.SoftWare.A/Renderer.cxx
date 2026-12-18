@@ -441,7 +441,7 @@ namespace RendererModule
         State.Renderer.Colors.UnknownValues[0] = VertexColorOptimized;
         State.Renderer.Colors.UnknownValues[1] = VertexColorOptimized;
     }
-    
+
     // 0x60001bc0
     void SelectRendererMaterial(const u32 color)
     {
@@ -647,7 +647,7 @@ namespace RendererModule
 
         return RENDERER_MODULE_INITIALIZE_DEVICE_SUCCESS;
     }
-    
+
     // 0x60002670
     u32 STDCALLAPI InitializeRendererDeviceExecute(const void*, const HWND hwnd, const u32 msg, const u32 wp, const u32 lp, HRESULT* result)
     {
@@ -988,7 +988,7 @@ namespace RendererModule
     }
 
     // 0x60003980
-    BOOL RendererSetTexturePixelsA1R5G6B5(u16* dst, const u16* src, const u32 count)
+    BOOL RendererSetTexturePixelsA1R5G5B5(u16* dst, const u16* src, const u32 count)
     {
         BOOL match = FALSE;
 

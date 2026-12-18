@@ -366,7 +366,7 @@ namespace RendererModule
     BOOL RendererSetPaletteTexturePixels(Renderer::RendererTexture* tex, const u32* pixels);
     void RendererSetPaletteTexturePalette(Renderer::RendererTexture* tex, const u32* palette);
     void RendererSetTexturePixelsA4R4G4B4(u32* dst, const u16* src, const u32 count);
-    BOOL RendererSetTexturePixelsA1R5G6B5(u16* dst, const u16* src, const u32 count);
+    BOOL RendererSetTexturePixelsA1R5G5B5(u16* dst, const u16* src, const u32 count);
     void RendererSetTexturePixelsR5G6B5(u16* dst, const u16* src, const u32 count);
     BOOL RendererSetTexturePixelsR5G5B5(u16* dst, const u16* src, const u32 count);
     u32 ModifyRendererSurfaceContents(const u32 mode);

@@ -8197,12 +8197,12 @@ namespace RendererModule
             currentV += stepV;
 
             u32 red = (pix & RedRendererColorMask)
-                + (State.Draw.Colors.Reds[(RedRendererColorMask & tex) >> ((u8)RedColorBitsOffset & 0x1F)] << ((u8)RedColorBitsOffset & 0x1F));
+                + (State.Draw.Colors.Reds[(RedRendererColorMask & tex) >> (RedColorBitsOffset & 0x1F)] << (RedColorBitsOffset & 0x1F));
 
             if (RedRendererColorMask < red) { red = RedRendererColorMask; }
 
             u32 green = (pix & GreenRendererColorMask)
-                + (State.Draw.Colors.Greens[(GreenRendererColorMask & tex) >> ((u8)GreenColorBitsSize & 0x1F)] << ((u8)GreenColorBitsSize & 0x1F));
+                + (State.Draw.Colors.Greens[(GreenRendererColorMask & tex) >> (GreenColorBitsSize & 0x1F)] << (GreenColorBitsSize & 0x1F));
 
             if (GreenRendererColorMask < green) { green = GreenRendererColorMask; }
 
@@ -8292,7 +8292,7 @@ namespace RendererModule
 
                         if (indx != 0)
                         {
-                            *pixels = State.Quad.Colors[(indx >> 4) & 0x0F];
+                            *pixels = State.Quad.Colors[(indx & 0xF0) >> 4];
                         }
                     }
 
