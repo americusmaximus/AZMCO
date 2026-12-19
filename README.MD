@@ -24,6 +24,8 @@ Modern Visual Studio makes the binary dependent on modern runtime libraries that
 ### Renderer Modules
 The renderer modules were implemented with minor changes, such as omission of write-only variables, removal of function calls when result is not used, as well as the addition of configuration file and reading values from it, which is useful in a few cases.
 
+The majority of the game textures - the environmental textures - are 8-bit palette textures, which aren't supported by the modern software I have, therefore I added conversion of palette-based textures to regular ARBG textures.
+
 #### DirectX 7
 The original game shipped with DirectX 7 renderer. The renderer is very similar to the ones in the Need For Speed series, since it is evolution of the same engine.
 
