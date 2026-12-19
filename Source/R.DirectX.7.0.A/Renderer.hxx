@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2023 - 2024 Americus Maximus
+Copyright (c) 2023 - 2026 Americus Maximus
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -98,12 +98,12 @@ namespace Renderer
         DWORD Handle;
         u32 Width;
         u32 Height;
-        u32 PixelFormat;
-        BOOL IsPalette;
+        u32 Format;
+        u32 Options;
         u32 MipMapCount;
         u32 Stage;
         RendererTexture* Previous;
-        u32 PixelSize;
+        u32 Bytes;
         s32 TextureFormat;
         u32 MemoryType;
         BOOL Is16Bit;
@@ -112,6 +112,13 @@ namespace Renderer
         IDirectDrawPalette* Palette;
         DDSURFACEDESC2 Descriptor;
         u32 Colors;
+
+#ifdef SUPPORT_PALETTE_TEXTURES
+        BOOL IsPalette;
+        PALETTEENTRY PaletteEntries[MAX_TEXTURE_PALETTE_COLOR_COUNT];
+        u8* PalettePixels;
+        u16* Pixels;
+#endif
     };
 }
 
@@ -148,7 +155,7 @@ namespace RendererModule
         u32 DXTT; // Type
         u32 DXTN; // Name
     };
-    
+
     struct TextureStage
     {
         s32 Unk01; // TODO
@@ -487,7 +494,7 @@ namespace RendererModule
     HRESULT CALLBACK EnumerateRendererDeviceTextureFormats(LPDDPIXELFORMAT format, LPVOID context);
     inline u32 AcquireNormal(const f32x3* a, const f32x3* b, const f32x3* c) { const s32 value = (s32)((b->X - a->X) * (c->Y - a->Y) - (c->X - a->X) * (b->Y - a->Y)); return *(u32*)&value; }
     Renderer::RendererTexture* AllocateRendererTexture(const u32 size);
-    Renderer::RendererTexture* AllocateRendererTexture(const u32 width, const u32 height, const u32 format, const BOOL palette, const u32 state, const BOOL destination);
+    Renderer::RendererTexture* AllocateRendererTexture(const u32 width, const u32 height, const u32 format, const u32 options, const u32 state, const BOOL destination);
     Renderer::RendererTexture* AllocateRendererTexture(void);
     RendererModuleWindowLock* RendererLock(const u32 mode);
     s32 AcquireMinimumRendererDeviceResolutionModeIndex(const u32 width, const u32 height, const u32 bpp);
