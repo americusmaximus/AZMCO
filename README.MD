@@ -29,6 +29,10 @@ The original game shipped with DirectX 7 renderer. The renderer is very similar 
 
 1. `DirectX 7 A` is a renderer based on the original file `dx7z.dll` version: 2001.06.21.1418 (8195.6.33.55.5144). It is important to note that the game does not work with either this renderer nor its original, however it is fully functional for predecessor games such as Need For Speed Hot Pursuit and High Stakes.
 
+![AutoZone DirectX 7 Renderer](./Extras/DirectX7A.png)
+
+Since Motor City Online doesn't work with DirectX 7 renderer, the screenshot is taken using demo version of [AutoZone Hot Pursuit](https://github.com/americusmaximus/AZHP).
+
 #### DirectX 8
 The original game shipped with DirectX 8 renderer, then, an update had a modified and updated version of the same renderer. Structurally it is similar to the prior renderers in terms of the external API, however internally it contains a whole new piece of logic responsible for converting texture data into numerous pixel formats.
 
@@ -70,4 +74,5 @@ PKWARE Data Compression Library Reg. U.S. Pat. and Tm. Off.\r\nVersion 1.11`.
 1. This is not a complete game. Please purchase software you like!
 2. The source code in this repository is mostly produced by reverse engineering the original binaries. There are a couple of exceptions for reverse engineering under DMCA -- documentation, interoperability, fair use. See goals section for the interoperability and fair use cases. The documentation is needed to support those. Also please see an article about [software preservation](https://en.wikipedia.org/wiki/Digital_preservation).
 3. Motor City Online, Need For Speed, DirectX, OpenGL, Vulkan, and others are trademarks of their respective owners.
+
 
