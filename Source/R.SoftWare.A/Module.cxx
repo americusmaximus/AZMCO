@@ -116,7 +116,7 @@ namespace RendererModule
             end = (RTLVX*)a;
         }
 
-        CalculateVertexColor(end->Color);
+        CalculateVertexColor(begin->Color);
 
         // Bresenham's line algorithm
 
