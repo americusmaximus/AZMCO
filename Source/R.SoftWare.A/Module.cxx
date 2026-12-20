@@ -982,10 +982,10 @@ namespace RendererModule
             {
                 if (tex->Format1 != RENDERER_PIXEL_FORMAT_R5G6B5)
                 {
-                    if (RendererSetTexturePixelsA1R5G5B5(tex->Pixels, (u16*)pixels, tex->Size / sizeof(u16)))
-                    {
-                        tex->Format1 = RENDERER_PIXEL_FORMAT_R5G5B5;
-                    }
+                    tex->Format1 =
+                        RendererSetTexturePixelsA1R5G5B5(tex->Pixels, (u16*)pixels, tex->Size / sizeof(u16))
+                        ? RENDERER_PIXEL_FORMAT_R5G5B5
+                        : RENDERER_PIXEL_FORMAT_R5G6B5;
 
                     break;
                 }
@@ -1002,15 +1002,12 @@ namespace RendererModule
                     break;
                 }
 
-                if (RendererSetTexturePixelsR5G5B5(tex->Pixels, (u16*)pixels, tex->Size / sizeof(u16)))
-                {
-                    tex->Format1 = RENDERER_PIXEL_FORMAT_R5G5B5;
+                tex->Format1 = RendererSetTexturePixelsR5G5B5(tex->Pixels, (u16*)pixels, tex->Size / sizeof(u16))
+                    ? RENDERER_PIXEL_FORMAT_R5G5B5
+                    : RENDERER_PIXEL_FORMAT_R5G6B5;
 
-                    break;
-                }
+                break;
             }
-
-            tex->Format1 = RENDERER_PIXEL_FORMAT_R5G6B5;
 
             break;
         }
