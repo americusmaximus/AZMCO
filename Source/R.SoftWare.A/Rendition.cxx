@@ -8311,7 +8311,7 @@ namespace RendererModule
         {
             State.Quad.Color = calc;
 
-            State.Quad.Colors[0] = 0;
+            State.Quad.Colors[0] = 0x00;
             State.Quad.Colors[1] = (u16)State.Renderer.Colors.Unknown1[8] & (calc >> 1);
             State.Quad.Colors[2] = State.Quad.Colors[1];
 
