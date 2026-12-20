@@ -69,7 +69,7 @@ namespace RendererModuleValues
 
     s32 UnknownArray06[MAX_UNKNOWN_COUNT] =
     {
-        0, 0, 0, 0, 5, -1
+        0, 0, 0, 0, 1, -1
     }; // TODO
 
     s32 RendererTextureFormatStates[MAX_USABLE_TEXTURE_FORMAT_COUNT] =
