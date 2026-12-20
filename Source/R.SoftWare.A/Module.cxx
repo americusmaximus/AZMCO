@@ -779,7 +779,7 @@ namespace RendererModule
             State.Textures.Selected.ModifierU =
                 (State.Textures.Selected.Width == 0 || State.Textures.Selected.Width == 1)
                 ? 0
-                : ((State.Textures.Selected.Width + 0x1FFFF) * 0x8000);
+                : ((State.Textures.Selected.Width - 1) * 0x8000);
 
             switch (State.Textures.Selected.Width)
             {
