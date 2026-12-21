@@ -43,6 +43,16 @@ The original game shipped with DirectX 8 renderer, then, an update had a modifie
 
 DirectX 8 renderers were the only renderers the game actually runs with. The game rejects software renderers and DirectX 7 renderers.
 
+#### Software Renderer
+The original game was shipped with the software renderer on top of basic DirectDraw 2D graphics capabilities. Although the game rejects the software renderer and doesn't work with it - it was interesting time re-engineering it.
+
+1. `Software A` is a renderer that shipped with the release of the game. Original file name is `softtriz.dll` version 1999.09.08.1351 (6553.9.8.4945). Turns out this renderer contains some bugs that lead to strange graphical glitches under some high graphical settings, but otherwise it is capable of rendering [AutoZone Hot Pursuit](https://github.com/americusmaximus/AZHP) and [AutoZone High Stakes](https://github.com/americusmaximus/AZHS).
+
+![AutoZone Software Renderer](./Extras/SoftwareA.png)
+
+Since Motor City Online doesn't work with the software renderer, the screenshot is taken using demo version of [AutoZone High Stakes](https://github.com/americusmaximus/AZHS).
+
+
 ### Other Modules
 The game also contains Compress and Implode modules, functionality of each is described below.
 
