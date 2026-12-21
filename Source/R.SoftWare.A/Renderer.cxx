@@ -443,16 +443,16 @@ namespace RendererModule
     }
 
     // 0x60001bc0
-    void SelectRendererMaterial(const u32 color)
+    void SelectRendererMaterial(const u32 value)
     {
-        u32 value = AcquireColorValue(color);
+        u32 color = AcquireColorValue(value);
 
-        value = value | (value << GRAPHICS_BITS_PER_PIXEL_16);
+        color = color << 16 | color;
 
-        State.Renderer.Material = value;
+        State.Renderer.Material = color;
 
-        State.Renderer.Materials[0] = value;
-        State.Renderer.Materials[1] = value;
+        State.Renderer.Materials[0] = color;
+        State.Renderer.Materials[1] = color;
     }
 
     // 0x60001bf0

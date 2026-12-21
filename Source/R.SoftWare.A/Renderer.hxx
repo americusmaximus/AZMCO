@@ -356,7 +356,7 @@ namespace RendererModule
     void ReleaseRendererDeviceSurfaces(void);
     void SelectMainRendererLambdas(void);
     void SelectRendererColorMasks(const u32 bits);
-    void SelectRendererMaterial(const u32 color);
+    void SelectRendererMaterial(const u32 value);
     void SelectRendererSettings(const u32 width, const u32 height, const u32 bits);
     void SelectRendererStateValue(const u32 state, void* value);
     void ToggleRenderer(void);
