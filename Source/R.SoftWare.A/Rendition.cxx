@@ -8163,7 +8163,6 @@ namespace RendererModule
         State.Draw.Colors.Reds =
             &State.Draw.Colors.Values2[((color >> 16 & 0xFF) * alpha) >> 6 & 0xFFFFFFE0];
 
-
         State.Draw.Colors.Greens =
             State.DX.Surfaces.Bits == GRAPHICS_BITS_PER_PIXEL_15
             ? &State.Draw.Colors.Values2[((color >> 8 & 0xFF) * alpha) >> 6 & 0xFFFFFFE0]
