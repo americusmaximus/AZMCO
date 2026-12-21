@@ -376,9 +376,6 @@ namespace RendererModule
     DLLAPI u32 STDCALLAPI Init(void)
     {
         SelectRendererLambdas();
-
-        State.Renderer.IsActive = TRUE;
-
         SelectIndexedRendererLambdas();
         
         InitializeGradients();
@@ -660,6 +657,11 @@ namespace RendererModule
         }
         case RENDERER_MODULE_STATE_SELECT_DRAW_LINE_FUNCTION:
         {
+            // NOTE. Unlike renderers in previous games the pointer value
+            // is threated not as a pointer to a function, ut like a 32-bit color value.
+            // This is bizzare and leading the renderer to produce strange effects
+            // on a car body when using high graphical settings.
+
             if ((u32)value != GRAPCHICS_COLOR_BLACK)
             {
                 InitializeDrawColors((u32)value);
@@ -709,7 +711,6 @@ namespace RendererModule
         }
         case RENDERER_MODULE_STATE_SELECT_RENDERER_STATE:
         {
-            State.Renderer.IsActive = (u32)value == RENDERER_MODULE_RENDERER_STATE_ACTIVE;
             SelectIndexedRendererLambdas();
             SelectRendererStateValue(RENDERER_MODULE_STATE_SELECT_RENDERER_STATE, value);
 

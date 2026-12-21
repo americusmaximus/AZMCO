@@ -249,8 +249,6 @@ namespace RendererModule
                 RendererModuleRendererLambdaContainer* Active; // 0x6002a518
                 RendererModuleRendererLambdaContainer Lambdas[MAX_RENDERER_LAMBDA_GROUP_ITEM_COUNT]; // 0x6002a34c
             } Lambdas;
-
-            BOOL IsActive;              // 0x6002a51c
         } Renderer;
 
         struct
