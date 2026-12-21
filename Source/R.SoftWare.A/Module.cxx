@@ -658,7 +658,7 @@ namespace RendererModule
 
             return RENDERER_MODULE_SUCCESS;
         }
-        case RENDERER_MODULE_STATE_SELECT_RENDERER_LAMBDAS:
+        case RENDERER_MODULE_STATE_SELECT_DRAW_LINE_FUNCTION:
         {
             if ((u32)value != GRAPCHICS_COLOR_BLACK)
             {
@@ -667,7 +667,7 @@ namespace RendererModule
             }
             else { SelectIndexedRendererLambdas(); }
 
-            SelectRendererStateValue(RENDERER_MODULE_STATE_SELECT_RENDERER_LAMBDAS, value);
+            SelectRendererStateValue(RENDERER_MODULE_STATE_SELECT_DRAW_LINE_FUNCTION, value);
 
             return RENDERER_MODULE_SUCCESS;
         }
