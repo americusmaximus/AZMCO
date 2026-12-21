@@ -42,7 +42,7 @@ namespace RendererModuleValues
     u32 RedColorBitsOffset = 10;
     u32 GreenColorBitsSize = 5;
 
-    u32 RendererCullMode = RENDERER_CULL_MODE_COUNTER_CLOCK_WISE;
+    u32 CullMode = RENDERER_CULL_MODE_COUNTER_CLOCK_WISE;
 
     u32 RendererVersion = RENDERER_MODULE_VERSION_107;
 

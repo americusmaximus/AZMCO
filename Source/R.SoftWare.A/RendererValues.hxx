@@ -56,7 +56,7 @@ namespace RendererModuleValues
 
     extern s32 RendererVideoMode;           // 0x600212e0
 
-    extern u32 RendererCullMode;            // 0x600212e8
+    extern u32 CullMode;                    // 0x600212e8
     extern s32 TexturePaletteCount;         // 0x600212ec
     extern s32 CurrentTexturePaletteCount;  // 0x600212f0
     extern u32 RendererVersion;             // 0x600212f4

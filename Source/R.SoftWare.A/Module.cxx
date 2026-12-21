@@ -536,21 +536,21 @@ namespace RendererModule
             {
             case RENDERER_MODULE_CULL_NONE:
             {
-                RendererCullMode = RENDERER_CULL_MODE_NONE;
+                CullMode = RENDERER_CULL_MODE_NONE;
                 SelectRendererStateValue(state, (void*)RENDERER_MODULE_CULL_NONE);
 
                 return RENDERER_MODULE_SUCCESS;
             }
             case RENDERER_MODULE_CULL_COUNTER_CLOCK_WISE:
             {
-                RendererCullMode = RENDERER_CULL_MODE_COUNTER_CLOCK_WISE;
+                CullMode = RENDERER_CULL_MODE_COUNTER_CLOCK_WISE;
                 SelectRendererStateValue(state, (void*)RENDERER_MODULE_CULL_COUNTER_CLOCK_WISE);
 
                 return RENDERER_MODULE_SUCCESS;
             }
             case RENDERER_MODULE_CULL_CLOCK_WISE:
             {
-                RendererCullMode = RENDERER_CULL_MODE_CLOCK_WISE;
+                CullMode = RENDERER_CULL_MODE_CLOCK_WISE;
                 SelectRendererStateValue(state, (void*)RENDERER_MODULE_CULL_CLOCK_WISE);
 
                 return RENDERER_MODULE_SUCCESS;
