@@ -29,7 +29,7 @@ The majority of the game textures - the environmental textures - are 8-bit palet
 #### DirectX 7
 The original game shipped with DirectX 7 renderer. The renderer is very similar to the ones in the Need For Speed series, since it is evolution of the same engine.
 
-1. `DirectX 7 A` is a renderer based on the original file `dx7z.dll` version: 2001.06.21.1418 (8195.6.33.55.5144). It is important to note that the game does not work with either this renderer nor its original, however it is fully functional for predecessor games such as Need For Speed Hot Pursuit and High Stakes.
+1. `DirectX 7 A` is a renderer based on the original file `dx7z.dll` version: 2001.06.21.1418 (8195.6.33.55.5144). It is important to note that the game does not work with either this renderer nor its original, however it is fully functional for predecessor games such as [Need For Speed Hot Pursuit](https://github.com/americusmaximus/AZHP) and [Need For Speed High Stakes](https://github.com/americusmaximus/AZHS).
 
 ![AutoZone DirectX 7 Renderer](./Extras/DirectX7A.png)
 
