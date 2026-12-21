@@ -269,12 +269,12 @@ namespace RendererModule
     // 0x600022f0
     // a.k.a. THRASH_drawsprite
     // NOTE: Never being called by the application.
-    DLLAPI void STDCALLAPI DrawSprite(RVX*, RVX*) { return; }
+    DLLAPI void STDCALLAPI DrawSprite(RVX*, RVX*) { }
 
     // 0x60002300
     // a.k.a. THRASH_drawspritemesh
     // NOTE: Never being called by the application.
-    DLLAPI void STDCALLAPI DrawSpriteMesh(const u32, RVX*, const u32*) { return; }
+    DLLAPI void STDCALLAPI DrawSpriteMesh(const u32, RVX*, const u32*) { }
 
     // 0x60001dd0
     // a.k.a. THRASH_drawtri
