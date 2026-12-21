@@ -522,7 +522,11 @@ namespace RendererModule
     {
         switch (state)
         {
-        case RENDERER_MODULE_STATE_NONE: { SelectRendererStateValue(state, value); return RENDERER_MODULE_SUCCESS; }
+        case RENDERER_MODULE_STATE_NONE:
+        {
+            SelectRendererStateValue(state, value);
+            return RENDERER_MODULE_SUCCESS;
+        }
         case RENDERER_MODULE_STATE_SELECT_TEXTURE:
         {
             SelectTexture((RendererTexture*)value);
@@ -604,7 +608,6 @@ namespace RendererModule
         case RENDERER_MODULE_STATE_SELECT_WINDOW_MODE_STATE:
         {
             State.Settings.IsWindowMode = (BOOL)value;
-
             SelectRendererStateValue(state, value);
 
             return RENDERER_MODULE_SUCCESS;
@@ -612,7 +615,6 @@ namespace RendererModule
         case RENDERER_MODULE_STATE_SELECT_LAMBDAS:
         {
             CopyMemory(&State.Lambdas.Lambdas, value, sizeof(RendererModuleLambdaContainer));
-
             SelectRendererStateValue(state, value);
 
             return RENDERER_MODULE_SUCCESS;
