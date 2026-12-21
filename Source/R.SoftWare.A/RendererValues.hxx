@@ -52,7 +52,7 @@ namespace RendererModuleValues
     extern u32 RedColorBitsOffset;          // 0x600212a8
     extern u32 GreenColorBitsSize;          // 0x600212ac
 
-    extern RendererModule::MinMax MinMax[6]; // 0x600212b0 // TODO
+    extern RendererModule::RendererStateRange ActiveRendererStates[RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT]; // 0x600212b0
 
     extern s32 RendererVideoMode;           // 0x600212e0
 

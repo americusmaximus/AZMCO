@@ -62,6 +62,8 @@ SOFTWARE.
 #define RENDERER_GRADIENTS_MAX_VALUE                (480)
 #define RENDERER_GRADIENTS_COUNT                    (RENDERER_GRADIENTS_MAX_VALUE * 2)
 
+#define RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT      6
+
 namespace Renderer
 {
     struct RendererTexture
@@ -99,7 +101,7 @@ namespace RendererModule
     extern u32 DAT_60a2a5d0; // 0x60a2a5d0
     extern u32 DAT_60a2a5d4; // 0x60a2a5d4
 
-    struct MinMax
+    struct RendererStateRange
     {
         u32 Min;
         u32 Max;
@@ -249,6 +251,8 @@ namespace RendererModule
                 RendererModuleRendererLambdaContainer* Active; // 0x6002a518
                 RendererModuleRendererLambdaContainer Lambdas[MAX_RENDERER_LAMBDA_GROUP_ITEM_COUNT]; // 0x6002a34c
             } Lambdas;
+
+            u32 States[MAX_TEXTURE_STATE_STATE_COUNT]; // 0x60a2c300
         } Renderer;
 
         struct
@@ -275,8 +279,6 @@ namespace RendererModule
 
         struct
         {
-            s32 StageStates[MAX_TEXTURE_STATE_STATE_COUNT]; // 0x60a2c300
-
             Renderer::RendererTexture* Current; // 0x60a2a598
 
             struct
@@ -337,7 +339,7 @@ namespace RendererModule
     BOOL CALLBACK EnumerateRendererDevices(GUID* uid, LPSTR name, LPSTR description, LPVOID context);
     HRESULT CALLBACK EnumerateRendererDeviceModes(LPDDSURFACEDESC2 desc, LPVOID context);
     s32 AcquireSettingsValue(const s32 value, const char* section, const char* name);
-    s32 AcquireTextureStateStageIndex(const u32 state);
+    s32 AcquireRendererStateIndex(const u32 state);
     u32 AcquireColorValue(const u32 color);
     u32 AcquirePixelFormat(const DDPIXELFORMAT* format);
     u32 InitializeRendererDeviceLambdas(void);

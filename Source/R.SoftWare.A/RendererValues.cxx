@@ -57,7 +57,7 @@ namespace RendererModuleValues
     u32 VertexColor = 0x000F;
     u32 VertexColorOptimized = 0x000F000F;
 
-    RendererModule::MinMax MinMax[6] =
+    RendererModule::RendererStateRange ActiveRendererStates[RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT] =
     {
         { 0x0,   0x46 },
         { 0x64,  0x6e },
@@ -65,7 +65,7 @@ namespace RendererModuleValues
         { 0x12c, 0x13b },
         { 0x190, 0x19f },
         { 0x2bc, 0x2cb }
-    }; // TODO
+    };
 
     s32 UnknownArray06[MAX_UNKNOWN_COUNT] =
     {

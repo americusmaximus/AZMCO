@@ -560,29 +560,30 @@ namespace RendererModule
     }
 
     // 0x600024b0
-    s32 AcquireTextureStateStageIndex(const u32 state)
+    s32 AcquireRendererStateIndex(const u32 state)
     {
-        s32 sum = 0;
-        u32 indx = 0;
+        s32 indx = 0, sum = 0;
 
-        while (state < RendererModuleValues::MinMax[indx].Min || RendererModuleValues::MinMax[indx].Max < state)
+        while (state < ActiveRendererStates[indx].Min || ActiveRendererStates[indx].Max < state)
         {
-            sum = sum + (RendererModuleValues::MinMax[indx].Max - RendererModuleValues::MinMax[indx].Min);
+            sum += ActiveRendererStates[indx].Max - ActiveRendererStates[indx].Min;
 
-            indx = indx + 1;
-
-            if (5 < indx) { return -1; } // TODO
+            if (++indx >= RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT) { return -1; }
         }
 
-        return (sum - RendererModuleValues::MinMax[indx].Min) + state;
+        return state + sum - ActiveRendererStates[indx].Min;
     }
 
     // 0x60002500
     void SelectRendererStateValue(const u32 state, void* value)
     {
-        const s32 indx = AcquireTextureStateStageIndex(state);
+        // NOTE. This attempt to save renderer state so that game can potentially check it leads
+        // to the memory corruption. The original renderer got lucky with the memory layout,
+        // so that it stays stable...
 
-        if (indx >= 0) { State.Textures.StageStates[indx] = (s32)value; }
+        //const s32 indx = AcquireRendererStateIndex(state);
+
+        //if (indx >= 0) { State.Renderer.States[indx] = (u32)value; }
 
         if (State.Lambdas.SelectState != NULL) { State.Lambdas.SelectState(state, value); }
     }
