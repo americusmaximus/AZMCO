@@ -33,7 +33,7 @@ The original game shipped with DirectX 7 renderer. The renderer is very similar 
 
 ![AutoZone DirectX 7 Renderer](./Extras/DirectX7A.png)
 
-Since Motor City Online doesn't work with DirectX 7 renderer, the screenshot is taken using demo version of [AutoZone Hot Pursuit](https://github.com/americusmaximus/AZHP).
+Since Motor City Online doesn't work with DirectX 7 renderer, the screenshot is taken using demo version of [Need For Speed Hot Pursuit](https://github.com/americusmaximus/AZHP).
 
 #### DirectX 8
 The original game shipped with DirectX 8 renderer, then, an update had a modified and updated version of the same renderer. Structurally it is similar to the prior renderers in terms of the external API, however internally it contains a whole new piece of logic responsible for converting texture data into numerous pixel formats.
@@ -46,11 +46,11 @@ DirectX 8 renderers were the only renderers the game actually runs with. The gam
 #### Software Renderer
 The original game was shipped with the software renderer on top of basic DirectDraw 2D graphics capabilities. Although the game rejects the software renderer and doesn't work with it - it was interesting time re-engineering it.
 
-1. `Software A` is a renderer that shipped with the release of the game. Original file name is `softtriz.dll` version 1999.09.08.1351 (6553.9.8.4945). Turns out this renderer contains some bugs that lead to strange graphical glitches under some high graphical settings, but otherwise it is capable of rendering [AutoZone Hot Pursuit](https://github.com/americusmaximus/AZHP) and [AutoZone High Stakes](https://github.com/americusmaximus/AZHS).
+1. `Software A` is a renderer that shipped with the release of the game. Original file name is `softtriz.dll` version 1999.09.08.1351 (6553.9.8.4945). Turns out this renderer contains some bugs that lead to strange graphical glitches under some high graphical settings, but otherwise it is capable of rendering [Need For Speed Hot Pursuit](https://github.com/americusmaximus/AZHP) and [Need For Speed High Stakes](https://github.com/americusmaximus/AZHS).
 
 ![AutoZone Software Renderer](./Extras/SoftwareA.png)
 
-Since Motor City Online doesn't work with the software renderer, the screenshot is taken using demo version of [AutoZone High Stakes](https://github.com/americusmaximus/AZHS).
+Since Motor City Online doesn't work with the software renderer, the screenshot is taken using demo version of [Need For Speed High Stakes](https://github.com/americusmaximus/AZHS).
 
 
 ### Other Modules
@@ -69,8 +69,8 @@ PKWARE Data Compression Library Reg. U.S. Pat. and Tm. Off.\r\nVersion 1.11`.
 
 ## Similar & Related Projects
 ### Predecessors
-1. [AutoZone High Stakes](https://github.com/americusmaximus/AZHS)
-2. [AutoZone Hot Pursuit](https://github.com/americusmaximus/AZHP)
+1. [Need For Speed High Stakes](https://github.com/americusmaximus/AZHS)
+2. [Need For Speed Hot Pursuit](https://github.com/americusmaximus/AZHP)
 
 ### Server
 1. [Rusty Motors Racing Server](https://github.com/rustymotors/server)
