@@ -57,7 +57,7 @@ namespace RendererModuleValues
     u32 VertexColor = 0x000F;
     u32 VertexColorOptimized = 0x000F000F;
 
-    RendererModule::RendererStateRange ActiveRendererStates[RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT] =
+    RendererStateRange ActiveRendererStates[RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT] =
     {
         { 0, 70 }, { 100, 110 }, { 200,  215 }, { 300, 315 }, { 400, 415 }, { 700, 715 }
     };

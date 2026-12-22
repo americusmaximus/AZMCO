@@ -61,7 +61,7 @@ namespace RendererModuleValues
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     }; // TODO
 
-    RendererModule::RendererStateRange ActiveRendererStates[RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT] =
+    RendererStateRange ActiveRendererStates[RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT] =
     {
         { 0, 74 }, { 100, 110 }, { 200, 215 }, { 300, 315 }, { 400, 415 }, { 700, 715 }
     };
