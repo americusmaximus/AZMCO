@@ -59,12 +59,7 @@ namespace RendererModuleValues
 
     RendererModule::RendererStateRange ActiveRendererStates[RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT] =
     {
-        { 0x0,   0x46 },
-        { 0x64,  0x6e },
-        { 0xc8,  0xd7 },
-        { 0x12c, 0x13b },
-        { 0x190, 0x19f },
-        { 0x2bc, 0x2cb }
+        { 0, 70 }, { 100, 110 }, { 200,  215 }, { 300, 315 }, { 400, 415 }, { 700, 715 }
     };
 
     s32 UnknownArray06[MAX_UNKNOWN_COUNT] =

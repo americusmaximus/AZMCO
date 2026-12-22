@@ -38,7 +38,7 @@ SOFTWARE.
 #define MAX_ACTIVE_UNKNOWN_COUNT                    4
 #define MAX_ACTIVE_USABLE_TEXTURE_FORMAT_COUNT      9
 #define MAX_RENDERER_MATERIAL_COLOR_COUNT           8
-#define MAX_TEXTURE_STATE_STATE_COUNT               120
+#define MAX_RENDERER_SAVE_STATE_COUNT               120
 #define MAX_UNKNOWN_COLOR_ARRAY_COUNT               16
 #define MAX_UNKNOWN_COUNT                           (MAX_ACTIVE_UNKNOWN_COUNT + 2)
 #define MAX_USABLE_TEXTURE_FORMAT_COUNT             (MAX_ACTIVE_USABLE_TEXTURE_FORMAT_COUNT + 2)
@@ -103,8 +103,7 @@ namespace RendererModule
 
     struct RendererStateRange
     {
-        u32 Min;
-        u32 Max;
+        u32 Min, Max;
     };
 
     struct RendererModuleSurfaceDescriptor
@@ -252,7 +251,7 @@ namespace RendererModule
                 RendererModuleRendererLambdaContainer Lambdas[MAX_RENDERER_LAMBDA_GROUP_ITEM_COUNT]; // 0x6002a34c
             } Lambdas;
 
-            u32 States[MAX_TEXTURE_STATE_STATE_COUNT]; // 0x60a2c300
+            u32 States[MAX_RENDERER_SAVE_STATE_COUNT]; // 0x60a2c300
         } Renderer;
 
         struct

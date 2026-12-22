@@ -55,15 +55,10 @@ namespace RendererModuleValues
 
     s32 RendererTextureFormatStates[MAX_ACTIVE_USABLE_TEXTURE_FORMAT_COUNT];
 
-    RendererModule::MinMax MinMax[6] =
+    RendererModule::RendererStateRange ActiveRendererStates[RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT] =
     {
-        { 0x0,   0x4a },
-        { 0x64,  0x6e },
-        { 0xc8,  0xd7 },
-        { 0x12c, 0x13b },
-        { 0x190, 0x19f },
-        { 0x2bc, 0x2cb }
-    }; // TODO
+        { 0, 74 }, { 100, 110 }, { 200, 215 }, { 300, 315 }, { 400, 415 }, { 700, 715 }
+    };
 
     s32 UnknownArray06[MAX_ACTIVE_UNKNOWN_COUNT] =
     {

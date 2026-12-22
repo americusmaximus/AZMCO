@@ -836,9 +836,9 @@ namespace RendererModule
     // a.k.a. THRASH_getstate
     DLLAPI u32 STDCALLAPI AcquireState(const u32 state)
     {
-        const s32 indx = AcquireTextureStateStageIndex(state & RENDERER_MODULE_SELECT_STATE_MASK);
+        const s32 indx = AcquireRendererStateIndex(state & RENDERER_MODULE_SELECT_STATE_MASK);
 
-        return  (-1 < indx) ? State.Textures.StageStates[indx].Values[MAKETEXTURESTAGEVALUE(state)] : indx;
+        return indx >= 0 ? State.Renderer.States[indx].Values[MAKETEXTURESTAGEVALUE(state)] : indx;
     }
 
     // 0x60001800

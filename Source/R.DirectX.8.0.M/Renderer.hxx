@@ -25,42 +25,44 @@ SOFTWARE.
 #include "DirectX.hxx"
 #include "RendererModule.Export.hxx"
 
-#define CLEAR_DEPTH_VALUE (1.0f)
-#define DEFAULT_DEVICE_INDEX 0
-#define DEFAULT_FOG_COLOR 0x00FFFFFF
-#define DEFAULT_FOG_END (1.0f)
-#define DEFAULT_TEXTURE_PALETTE_VALUE 0
-#define DEFAULT_VERTEX_MAX_DEPTH (65535.0f)
-#define DEFAULT_VERTEX_MIN_DEPTH (1.0f)
-#define ENVIRONMENT_SECTION_NAME "DX8"
-#define INVALID_TEXTURE_PALETTE_VALUE 0xFFFF
-#define MAX_ACTIVE_SURFACE_COUNT 8
-#define MAX_ACTIVE_UNKNOWN_COUNT 10
-#define MAX_DEVICE_CAPABILITIES_COUNT 256
-#define MAX_ENUMERATE_DEVICE_NAME_COUNT 60 /* ORIGINAL: 10 */
-#define MAX_INPUT_FOG_ALPHA_COUNT 64
-#define MAX_OUTPUT_FOG_ALPHA_COUNT 256
-#define MAX_OUTPUT_FOG_ALPHA_VALUE 255
-#define MAX_RENDER_PACKET_COUNT 10000
-#define MAX_RENDERER_DEVICE_DEPTH_FORMAT_COUNT 5
-#define MAX_RENDERER_DEVICE_FORMAT_COUNT 2
-#define MAX_TEXTURE_FORMAT_COUNT 34
-#define MAX_TEXTURE_PALETTE_COLOR_COUNT 256
-#define MAX_TEXTURE_PALETTE_INDEX_COUNT 512
-#define MAX_TEXTURE_STAGE_COUNT 8
-#define MAX_TEXTURE_STATE_STATE_COUNT 120
-#define MAX_USABLE_TEXTURE_FORMAT_COUNT 34
-#define MAX_USABLE_TEXTURE_FORMAT_INDEX_COUNT 34
-#define MAX_VERTEX_BUFFER_SIZE 2621400
-#define MAX_VERTEX_COUNT 65535
-#define MAX_WINDOW_COUNT 256
-#define MIN_ACTUAL_DEVICE_CAPABILITIES_INDEX 13
-#define MIN_SIMULTANEOUS_TEXTURE_COUNT 1
-#define MIN_WINDOW_INDEX 8
+#define CLEAR_DEPTH_VALUE                           (1.0f)
+#define DEFAULT_DEVICE_INDEX                        0
+#define DEFAULT_FOG_COLOR                           0x00FFFFFF
+#define DEFAULT_FOG_END                             (1.0f)
+#define DEFAULT_TEXTURE_PALETTE_VALUE               0
+#define DEFAULT_VERTEX_MAX_DEPTH                    (65535.0f)
+#define DEFAULT_VERTEX_MIN_DEPTH                    (1.0f)
+#define ENVIRONMENT_SECTION_NAME                    "DX8"
+#define INVALID_TEXTURE_PALETTE_VALUE               0xFFFF
+#define MAX_ACTIVE_SURFACE_COUNT                    8
+#define MAX_ACTIVE_UNKNOWN_COUNT                    10
+#define MAX_DEVICE_CAPABILITIES_COUNT               256
+#define MAX_ENUMERATE_DEVICE_NAME_COUNT             60 /* ORIGINAL: 10 */
+#define MAX_INPUT_FOG_ALPHA_COUNT                   64
+#define MAX_OUTPUT_FOG_ALPHA_COUNT                  256
+#define MAX_OUTPUT_FOG_ALPHA_VALUE                  255
+#define MAX_RENDER_PACKET_COUNT                     10000
+#define MAX_RENDERER_DEVICE_DEPTH_FORMAT_COUNT      5
+#define MAX_RENDERER_DEVICE_FORMAT_COUNT            2
+#define MAX_TEXTURE_FORMAT_COUNT                    34
+#define MAX_TEXTURE_PALETTE_COLOR_COUNT             256
+#define MAX_TEXTURE_PALETTE_INDEX_COUNT             512
+#define MAX_TEXTURE_STAGE_COUNT                     8
+#define MAX_RENDERER_SAVE_STATE_COUNT               120
+#define MAX_USABLE_TEXTURE_FORMAT_COUNT             34
+#define MAX_USABLE_TEXTURE_FORMAT_INDEX_COUNT       34
+#define MAX_VERTEX_BUFFER_SIZE                      2621400
+#define MAX_VERTEX_COUNT                            65535
+#define MAX_WINDOW_COUNT                            256
+#define MIN_ACTUAL_DEVICE_CAPABILITIES_INDEX        13
+#define MIN_SIMULTANEOUS_TEXTURE_COUNT              1
+#define MIN_WINDOW_INDEX                            8
 
-#define RENDERER_CULL_MODE_CLOCK_WISE           0x00000000
-#define RENDERER_CULL_MODE_NONE                 0x00000001
-#define RENDERER_CULL_MODE_COUNTER_CLOCK_WISE   0x80000000
+#define RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT      6
+
+#define RENDERER_CULL_MODE_CLOCK_WISE               0x00000000
+#define RENDERER_CULL_MODE_NONE                     0x00000001
+#define RENDERER_CULL_MODE_COUNTER_CLOCK_WISE       0x80000000
 
 #define MAKEPIXELFORMAT(x) (x & 0xFF)
 
@@ -101,10 +103,9 @@ namespace RendererModule
     extern u32 DAT_6001eedc; // 0x6001eedc
     extern u32 DAT_6001eee0; // 0x6001eee0
 
-    struct MinMax
+    struct RendererStateRange
     {
-        u32 Min;
-        u32 Max;
+        u32 Min, Max;
     };
 
     typedef enum RendererDeviceFormatSize
@@ -115,7 +116,7 @@ namespace RendererModule
 
     struct TextureStageState
     {
-        s32 Values[MAX_TEXTURE_STAGE_COUNT];
+        u32 Values[MAX_TEXTURE_STAGE_COUNT];
     };
 
     struct TextureStage
@@ -264,6 +265,11 @@ namespace RendererModule
 
         struct
         {
+            TextureStageState States[MAX_RENDERER_SAVE_STATE_COUNT]; // 0x6001dae8
+        } Renderer;
+
+        struct
+        {
             BOOL IsActive; // 0x6001da7c
         } Scene;
 
@@ -291,8 +297,6 @@ namespace RendererModule
             D3DFORMAT Formats[MAX_TEXTURE_FORMAT_COUNT]; // 0x6001efa0
 
             TextureStage Stages[MAX_TEXTURE_STAGE_COUNT]; // 0x60020040
-
-            TextureStageState StageStates[MAX_TEXTURE_STATE_STATE_COUNT]; // 0x6001dae8
         } Textures;
 
         struct
@@ -346,7 +350,7 @@ namespace RendererModule
     Renderer::RendererTexture* AllocateRendererTexture(const u32 size);
     Renderer::RendererTexture* AllocateRendererTexture(void);
     s32 AcquireSettingsValue(const s32 value, const char* section, const char* name);
-    s32 AcquireTextureStateStageIndex(const u32 state);
+    s32 AcquireRendererStateIndex(const u32 state);
     u32 AcquireRendererDeviceCount(void);
     u32 AcquireRendererDeviceFormat(const D3DFORMAT format);
     u32 AcquireRendererDeviceFormatSize(const D3DFORMAT format, const RendererDeviceFormatSize size);

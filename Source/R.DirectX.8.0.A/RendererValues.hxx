@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2023 - 2025 Americus Maximus
+Copyright (c) 2023 - 2026 Americus Maximus
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -32,7 +32,7 @@ namespace RendererModuleValues
     extern u32 RendererClearColor; // 0x6001c040
     extern BOOL IsRendererToggleLambdaActive; // 0x6001c044
 
-    extern RendererModule::MinMax MinMax[6]; // 0x6001c050
+    extern RendererModule::RendererStateRange ActiveRendererStates[RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT]; // 0x6001c050
     extern BOOL IsRendererInit; // 0x6001c080
     extern u32 RendererVertexSize; // 0x6001c084
     extern u32 RendererCurrentShader; // 0x6001c088

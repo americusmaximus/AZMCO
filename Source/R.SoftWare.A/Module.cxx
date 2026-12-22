@@ -364,7 +364,7 @@ namespace RendererModule
     {
         const s32 indx = AcquireRendererStateIndex(state);
 
-        return  indx >= 0 ? State.Renderer.States[indx] : indx;
+        return indx >= 0 ? State.Renderer.States[indx] : indx;
     }
 
     // 0x600011a0
