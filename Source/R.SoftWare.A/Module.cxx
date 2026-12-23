@@ -578,10 +578,7 @@ namespace RendererModule
         case RENDERER_MODULE_STATE_SELECT_FLAT_FANS_STATE:
         case RENDERER_MODULE_STATE_SELECT_FOG_STATE:
         case RENDERER_MODULE_STATE_SELECT_FOG_START:
-        case RENDERER_MODULE_STATE_SELECT_FOG_END:
-        {
-            return RENDERER_MODULE_FAILURE;
-        }
+        case RENDERER_MODULE_STATE_SELECT_FOG_END: { return RENDERER_MODULE_FAILURE; }
         case RENDERER_MODULE_STATE_SELECT_SHADE_STATE:
         {
             const u32 mode = (u32)value;
