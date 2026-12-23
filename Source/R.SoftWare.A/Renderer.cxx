@@ -577,13 +577,9 @@ namespace RendererModule
     // 0x60002500
     void SelectRendererStateValue(const u32 state, void* value)
     {
-        // NOTE. This attempt to save renderer state so that game can potentially check it leads
-        // to the memory corruption. The original renderer got lucky with the memory layout,
-        // so that it stays stable...
+        const s32 indx = AcquireRendererStateIndex(state);
 
-        //const s32 indx = AcquireRendererStateIndex(state);
-
-        //if (indx >= 0) { State.Renderer.States[indx] = (u32)value; }
+        if (indx >= 0) { State.Renderer.States[indx] = (u32)value; }
 
         if (State.Lambdas.SelectState != NULL) { State.Lambdas.SelectState(state, value); }
     }

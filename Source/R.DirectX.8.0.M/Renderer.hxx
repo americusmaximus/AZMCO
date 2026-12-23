@@ -48,7 +48,7 @@ SOFTWARE.
 #define MAX_TEXTURE_PALETTE_COLOR_COUNT             256
 #define MAX_TEXTURE_PALETTE_INDEX_COUNT             512
 #define MAX_TEXTURE_STAGE_COUNT                     8
-#define MAX_RENDERER_SAVE_STATE_COUNT               120
+#define MAX_RENDERER_SAVE_STATE_COUNT               256 /* ORIGINAL: 120 */
 #define MAX_USABLE_TEXTURE_FORMAT_COUNT             34
 #define MAX_USABLE_TEXTURE_FORMAT_INDEX_COUNT       34
 #define MAX_VERTEX_BUFFER_SIZE                      2621400
