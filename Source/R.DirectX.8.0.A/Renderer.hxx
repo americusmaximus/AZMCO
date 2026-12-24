@@ -37,7 +37,6 @@ SOFTWARE.
 #define INVALID_TEXTURE_PALETTE_VALUE               0xFFFF
 #define MAX_ACTIVE_SURFACE_COUNT                    8
 #define MAX_ACTIVE_UNKNOWN_COUNT                    11
-#define MAX_ACTIVE_USABLE_TEXTURE_FORMAT_COUNT      34
 #define MAX_DEVICE_CAPABILITIES_COUNT               256
 #define MAX_ENUMERATE_DEVICE_NAME_COUNT             60 /* ORIGINAL: 10 */
 #define MAX_IMAGE_FORMAT_DESCRIPTOR_COUNT           30
@@ -45,14 +44,13 @@ SOFTWARE.
 #define MAX_OUTPUT_FOG_ALPHA_COUNT                  256
 #define MAX_OUTPUT_FOG_ALPHA_VALUE                  255
 #define MAX_RENDER_PACKET_COUNT                     10000
-#define MAX_RENDERER_DEVICE_DEPTH_FORMAT_COUNT      5
-#define MAX_RENDERER_DEVICE_FORMAT_COUNT            2
 #define MAX_TEXTURE_FORMAT_COUNT                    34
 #define MAX_TEXTURE_PALETTE_COLOR_COUNT             256
-#define MAX_TEXTURE_PALETTE_INDEX_COUNT             512
+#define MAX_RENDERER_DEVICE_DEPTH_FORMAT_COUNT      5
+#define MAX_RENDERER_DEVICE_FORMAT_COUNT            2
 #define MAX_TEXTURE_STAGE_COUNT                     8
+#define MAX_TEXTURE_PALETTE_INDEX_COUNT             512
 #define MAX_RENDERER_SAVE_STATE_COUNT               256 /* ORIGINAL: 120 */
-#define MAX_USABLE_TEXTURE_FORMAT_INDEX_COUNT       34
 #define MAX_VERTEX_BUFFER_SIZE                      2621400
 #define MAX_VERTEX_COUNT                            65535
 #define MAX_WINDOW_COUNT                            1024
@@ -67,7 +65,7 @@ SOFTWARE.
 #define RENDERER_CULL_MODE_NONE                     0x00000001
 #define RENDERER_CULL_MODE_COUNTER_CLOCK_WISE       0x80000000
 
-#define MAKEPIXELFORMAT(x) (x & 0xff)
+#define MAKEPIXELFORMAT(x) (x & 0xFF)
 
 #if !defined(__WATCOMC__) && _MSC_VER <= 1200
 inline void LOGERROR(...) { }
@@ -87,7 +85,7 @@ namespace Renderer
         u32 Width;
         u32 Height;
         u32 PixelFormat;
-        u32 PaletteMode;
+        u32 Options;
         u32 MipMapCount;
         u32 Stage;
         RendererTexture* Previous;
@@ -117,30 +115,29 @@ namespace RendererModule
 
     struct TextureStageState
     {
-        s32 Values[MAX_TEXTURE_STAGE_COUNT];
-    };
-
-    struct TextureStage
-    {
-        s32 Unk01; // TODO
-        s32 Unk02; // TODO
-        s32 Unk03; // TODO
-        s32 Unk04; // TODO
-        s32 Unk05; // TODO
-        s32 Unk06; // TODO
-        s32 Unk07; // TODO
-        s32 Unk08; // TODO
-        s32 Unk09; // TODO
-        s32 Unk10; // TODO
-        s32 Unk11; // TODO
-        s32 Unk12; // TODO
+        u32 Values[MAX_TEXTURE_STAGE_COUNT];
     };
 
     struct RendererPacket
     {
         D3DPRIMITIVETYPE Type;
-        u32 Count;
-        u32 Size;
+        u32 PrimitiveCount, VertexCount;
+    };
+
+    struct TextureStage
+    {
+        u32 Unk01; // TODO
+        u32 Unk02; // TODO
+        u32 Unk03; // TODO
+        u32 Unk04; // TODO
+        u32 Unk05; // TODO
+        u32 Unk06; // TODO
+        u32 Unk07; // TODO
+        u32 Unk08; // TODO
+        u32 Unk09; // TODO
+        u32 Unk10; // TODO
+        u32 Unk11; // TODO
+        u32 Unk12; // TODO
     };
 
     struct RendererModuleWindow
@@ -153,74 +150,71 @@ namespace RendererModule
     {
         struct
         {
-            BOOL IsInit; // 0x6001de5c
+            BOOL IsInit;                                    // 0x6001de5c
 
-            IDirect3D8* Instance; // 0x6001de14
-            IDirect3DDevice8* Device; // 0x6001de18
+            IDirect3D8* Instance;                           // 0x6001de14
+            IDirect3DDevice8* Device;                       // 0x6001de18
 
             struct
             {
-                D3DGAMMARAMP Gamma; // 0x6001faa0
+                D3DGAMMARAMP Gamma;                         // 0x6001faa0
             } State;
 
             struct
             {
-                u32 Width; // 0x6001dfb8
-                u32 Height; // 0x6001dfbc
+                u32 Width;                                  // 0x6001dfb8
+                u32 Height;                                 // 0x6001dfbc
+                u32 Bits;                                   // 0x6001dfc0
 
-                u32 Bits; // 0x6001dfc0
-
-                IDirect3DSurface8* Surfaces[MAX_ACTIVE_SURFACE_COUNT]; // 0x6001de20
+                IDirect3DSurface8* Surfaces[MAX_ACTIVE_SURFACE_COUNT];  // 0x6001de20
             } Surfaces;
         } DX;
 
         struct
         {
+            u32 MaxPrimitiveCount;                          // 0x6001daa4
+
             struct
             {
-                u32 Triangles; // 0x6001dab4
-                u32 Quads; // 0x6001dab8
-                u32 Lines; // 0x6001dabc
-                u32 Strips; // 0x6001dac0
-                u32 Fans; // 0x6001dac4
-                u32 Vertexes; // 0x6001dac8
+                u32 Triangles;                              // 0x6001dab4
+                u32 Quads;                                  // 0x6001dab8
+                u32 Lines;                                  // 0x6001dabc
+                u32 Strips;                                 // 0x6001dac0
+                u32 Fans;                                   // 0x6001dac4
+                u32 Points;                                 // 0x6001dac8
             } Counters;
 
-            u32 MaxPrimitiveCount; // 0x6001daa4
-
             struct
             {
-                u32 Count; // 0x6001daa0
+                u32 Count;                                  // 0x6001daa0
 
-                RendererPacket Packets[MAX_RENDER_PACKET_COUNT]; // 0x60021000
+                RendererPacket Packets[MAX_RENDER_PACKET_COUNT];        // 0x60021000
             } Packets;
 
             struct
             {
-                u32 Count; // 0x6001dab0
-
-                IDirect3DVertexBuffer8* Buffer; // 0x6001daa8
-
-                u32 StartIndex; // 0x6001daac
+                IDirect3DVertexBuffer8* Buffer;             // 0x6001daa8
+                u32 Index;                                  // 0x6001daac
+                u32 Count;                                  // 0x6001dab0
             } Vertexes;
         } Data;
 
         struct
         {
-            BOOL IsInit; // 0x6001de64
+            u32 Index;                                      // 0x6001de58
 
-            u32 Index; // 0x6001de58
+            BOOL IsInit;                                    // 0x6001de64
 
-            u32 SubType; // 0x6001dfb4
+            u32 SubType;                                    // 0x6001dfb4
 
-            D3DPRESENT_PARAMETERS Presentation; // 0x600200a0
+            D3DPRESENT_PARAMETERS Presentation;             // 0x600200a0
 
             RendererModuleDeviceCapabilities8 Capabilities; // 0x6001f2c0
         } Device;
 
         struct
         {
-            u32 Count; // 0x6001de54
+            u32 Count;                                      // 0x6001de54
 
             struct
             {
@@ -230,90 +224,94 @@ namespace RendererModule
 
         struct
         {
-            RENDERERMODULELOGLAMBDA Log; // 0x6001c108
+            RENDERERMODULELOGLAMBDA Log;                                // 0x6001c108
 
-            RENDERERMODULESELECTSTATELAMBDA SelectState; // 0x6001dfe8
-            RENDERERMODULEALLOCATEMEMORYLAMBDA AllocateMemory; // 0x6001dfec
-            RENDERERMODULERELEASEMEMORYLAMBDA ReleaseMemory; // 0x6001dff0
+            RENDERERMODULETOGGLERENDERERLAMBDA ToggleRenderer;          // 0x6001ded0
+            RENDERERMODULETOGGLERENDERERWAITLAMBDA ToggleRendererWait;  // 0x6001ded4
+            void* ToggleRendererWaitContext;                            // 0x6001ded8
 
-            RendererModuleLambdaContainer Lambdas; // 0x600200e0
+            RENDERERMODULESELECTSTATELAMBDA SelectState;                // 0x6001dfe8
+            RENDERERMODULEALLOCATEMEMORYLAMBDA AllocateMemory;          // 0x6001dfec
+            RENDERERMODULERELEASEMEMORYLAMBDA ReleaseMemory;            // 0x6001dff0
 
-            RENDERERACTIVELAMBDA RendererActiveLambda; // 0x6001ded0
-            RENDERERINACTIVELAMBDA RendererInactiveLambda; // 0x6001ded4
-            void* RendererInactiveLambdaValue; // 0x6001ded8 // TODO
+            RendererModuleLambdaContainer Lambdas;                      // 0x600200e0
         } Lambdas;
 
         struct
         {
-            BOOL IsActive; // 0x6001da98
+            BOOL IsActive;                                  // 0x6001da98
 
-            RendererModuleWindowLock State; // 0x6001da68
+            IDirect3DSurface8* Surface;                     // 0x6001da9c
 
-            IDirect3DSurface8* Surface; // 0x6001da9c
+            RendererModuleWindowLock State;                 // 0x6001da68
         } Lock;
 
         struct
         {
-            HANDLE Device; // 0x6001de50
+            HANDLE Device;                                  // 0x6001de50
 
-            HANDLE Surface; // 0x6001de60
+            HANDLE Surface;                                 // 0x6001de60
         } Mutexes;
 
         struct
         {
-            BOOL IsWindowMode; // 0x6001de44
-
-            BOOL IsFogStateActive; // 0x6001dec0
-            BOOL IsFogActive; // 0x6001dec4
-            f32 FogStart; // 0x6001dec8
-            f32 FogDensity; // 0x6001decc
-
-            u32 Cull; // 0x6001dff4
-        } Settings;
+            TextureStageState States[MAX_RENDERER_SAVE_STATE_COUNT];    // 0x60020100
+        } Renderer;
 
         struct
         {
-            BOOL IsActive; // 0x6001da94
+            BOOL IsActive;                                  // 0x6001da94
         } Scene;
 
         struct
         {
-            BOOL Illegal; // 0x6001dedc
+            BOOL IsWindowMode;                              // 0x6001de44
 
-            Renderer::RendererTexture* Current; // 0x6001e004
+            BOOL IsFogStateActive;                          // 0x6001dec0
+            BOOL IsFogActive;                               // 0x6001dec4
+            f32 FogStart;                                   // 0x6001dec8
+            f32 FogDensity;                                 // 0x6001decc
 
-            D3DFORMAT Formats[MAX_TEXTURE_FORMAT_COUNT]; // 0x6001efa0
+            u32 Cull;                                       // 0x6001dff4
+        } Settings;
 
-            TextureStage Stages[MAX_TEXTURE_STAGE_COUNT]; // 0x6001f140
+        struct
+        {
+            BOOL Illegal;                                   // 0x6001dedc
 
-            TextureStageState StageStates[MAX_RENDERER_SAVE_STATE_COUNT]; // 0x60020100
+            Renderer::RendererTexture* Current;             // 0x6001e004
+
+            D3DFORMAT Formats[MAX_TEXTURE_FORMAT_COUNT];    // 0x6001efa0
+
+            TextureStage Stages[MAX_TEXTURE_STAGE_COUNT];   // 0x6001f140
         } Textures;
 
         struct
         {
-            u32 X0; // 0x6001da7c
-            u32 Y0; // 0x6001da80
-            u32 X1; // 0x6001da84
-            u32 Y1; // 0x6001da88
+            s32 X0;                                         // 0x6001da7c
+            s32 Y0;                                         // 0x6001da80
+            s32 X1;                                         // 0x6001da84
+            s32 Y1;                                         // 0x6001da88
         } ViewPort;
 
         struct
         {
-            u32 Count; // 0x6001da90
+            IDirect3DSurface8* Surface;                     // 0x6001de1c
+
+            u32 Index;                                      // 0x6001de4c
+
+            u32 Count;                                      // 0x6001da90
 
             struct
             {
-                HWND HWND; // 0x6001dfc8
+                HWND HWND;                                  // 0x6001dfc8
             } Parent;
 
-            HWND HWND; // 0x6001de40
+            HWND HWND;                                      // 0x6001de40
 
-            u32 Index; // 0x6001de4c
-
-            IDirect3DSurface8* Surface; // 0x6001de1c
         } Window;
 
-        RendererModuleWindow Windows[MAX_WINDOW_COUNT]; // 0x6003e4c0
+        RendererModuleWindow Windows[MAX_WINDOW_COUNT];                 // 0x6003e4c0
     };
 
     extern RendererModuleState State;
@@ -321,20 +319,21 @@ namespace RendererModule
     void Message(const u32 severity, const char* format, ...);
 
     BOOL AcquireRendererDeviceCapabilities(void);
-    BOOL AcquireRendererDeviceDepthFormat(const u32 device, const D3DFORMAT adapter, const D3DFORMAT target, D3DFORMAT* result);
-    BOOL AcquireRendererDeviceDepthFormat(u32* bits, D3DFORMAT* result);
     BOOL AcquireRendererDeviceDepthWindowFormat(u32* width, u32* height, u32* bits, D3DFORMAT* format);
+    BOOL AcquireRendererDeviceScreenDepthFormat(u32* bits, D3DFORMAT* result);
+    BOOL AcquireRendererDeviceScreenDepthFormatDetails(const u32 device, const D3DFORMAT adapter, const D3DFORMAT target, D3DFORMAT* result);
     BOOL AreRenderPacketsComplete(const D3DPRIMITIVETYPE type, const u32 count);
     BOOL AttemptRenderPackets(void);
     BOOL BeginRendererScene(void);
     BOOL IsRendererTextureDepthFormatAllowed(const u32 format);
     BOOL RestoreRendererSurfaces(void);
+    BOOL SelectRendererMaterial(const u32 color);
     BOOL SelectRendererState(const D3DRENDERSTATETYPE type, const DWORD value);
     BOOL SelectRendererTextureStage(const u32 stage, const D3DTEXTURESTAGESTATETYPE type, const DWORD value);
     BOOL UpdateRendererTexture(Renderer::RendererTexture* tex, const u32* pixels, const u32* palette);
     BOOL UpdateRendererTexturePalette(Renderer::RendererTexture* tex, const u32* palette);
     BOOL UpdateRendererTextureRectangle(Renderer::RendererTexture* tex, const u32* pixels, const u32* palette, const s32 x, const s32 y, const s32 width, const s32 height, const s32 size, const s32 level);
-    D3DFORMAT AcquireRendererTextureDepthFormatIndex(const u32 format);
+    D3DFORMAT AcquireRendererTextureFormat(const u32 format);
     HRESULT InitializeRendererTexture(Renderer::RendererTexture* tex);
     HRESULT UpdateRendererTextureLevel(IDirect3DSurface8* surface, const u8* dpal, const D3DRECT* drect, const u32* pixels, const D3DFORMAT format, const u32 pitch, const u8* spal, const D3DRECT* srect, const u32 options, const u32 color);
     Images::ImageFormatDescriptor* AcquireImageFormatDescriptor(const D3DFORMAT format);
@@ -342,13 +341,13 @@ namespace RendererModule
     Renderer::RendererTexture* AllocateRendererDepthTexture(const u32 width, const u32 height, const u32 format, const u32 options, const u32 state, const BOOL destination);
     Renderer::RendererTexture* AllocateRendererTexture(const u32 size);
     Renderer::RendererTexture* AllocateRendererTexture(void);
-    s32 AcquireSettingsValue(const s32 value, const char* section, const char* name);
     s32 AcquireRendererStateIndex(const u32 state);
+    s32 AcquireSettingsValue(const s32 value, const char* section, const char* name);
     u32 AcquireRendererDeviceCount(void);
     u32 AcquireRendererDeviceFormat(const D3DFORMAT format);
     u32 AcquireRendererDeviceFormatSize(const D3DFORMAT format);
     u32 AcquireTexturePalette(void);
-    u32 ClearRendererViewPort(const u32 x0, const u32 y0, const u32 x1, const u32 y1, const BOOL window);
+    u32 ClearRendererViewPort(const s32 x0, const s32 y0, const s32 x1, const s32 y1, const BOOL window);
     u32 DisposeRendererTexture(Renderer::RendererTexture* tex);
     u32 SelectBasicRendererState(const u32 state, void* value);
     u32 SelectRendererTransforms(const f32 zNear, const f32 zFar);
@@ -361,20 +360,19 @@ namespace RendererModule
     void AcquireRendererTextureFormats(void);
     void InitializeRendererModuleState(const u32 mode, const u32 pending, const u32 depth, const char* section);
     void InitializeRendererState(void);
+    void InitializeRendererStates(void);
     void InitializeRenderState55(void);
     void InitializeTexturePalette(void);
-    void InitializeTextureStateStates(void);
     void InitializeVertexBuffer(void);
     void InitializeViewPort(void);
     void ReleaseRendererModule(void);
     void ReleaseRendererObjects(void);
     void ReleaseRendererWindows(void);
     void ReleaseTexturePalette(const s32 palette);
-    void RenderAllPackets(void);
     void RenderPackets(void);
+    void RenderScene(void);
     void SelectObjectReferenceCount(IUnknown* object, const u32 count);
     void SelectRendererFogAlphas(const u8* input, u8* output);
-    void SelectRendererMaterial(const u32 color);
     void SelectRendererStateValue(const u32 state, void* value);
-    void UpdateVertexValues(Renderer::RTLVX2* vertex);
+    void UpdateVertex(Renderer::RTLVX* vertex);
 }

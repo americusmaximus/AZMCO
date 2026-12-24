@@ -358,14 +358,16 @@ namespace RendererModule
                     State.Settings.MaxAvailableMemory = total;
 
                     ModuleDescriptor.MemorySize = total;
-                    ModuleDescriptor.MemoryType = 3; // TODO
+                    ModuleDescriptor.MemoryType =
+                        RENDERER_MODULE_TEXTURE_LOCATION_NON_LOCAL_VIDEO_MEMORY
+                        | RENDERER_MODULE_TEXTURE_LOCATION_LOCAL_VIDEO_MEMORY;
                 }
                 else
                 {
-                    State.Settings.MaxAvailableMemory = MIN_DEVICE_AVAIABLE_VIDEO_MEMORY;
+                    State.Settings.MaxAvailableMemory = MIN_DEVICE_AVAILABLE_VIDEO_MEMORY;
 
                     ModuleDescriptor.MemorySize = 0;
-                    ModuleDescriptor.MemoryType = 0; // TODO
+                    ModuleDescriptor.MemoryType = RENDERER_MODULE_TEXTURE_LOCATION_SYSTEM_MEMORY;
                 }
             }
 
@@ -379,7 +381,7 @@ namespace RendererModule
 
                 State.Settings.MaxAvailableMemory = result == DD_OK
                     ? height * pitch + total
-                    : MIN_DEVICE_AVAIABLE_VIDEO_MEMORY;
+                    : MIN_DEVICE_AVAILABLE_VIDEO_MEMORY;
             }
 
             {
@@ -390,7 +392,7 @@ namespace RendererModule
 
                 if (State.DX.Instance->GetAvailableVidMem(&caps, &total, &free) == DD_OK)
                 {
-                    if (total != 0) { ModuleDescriptor.MemoryType = ModuleDescriptor.MemoryType | 0x8000; } // TODO
+                    if (total != 0) { ModuleDescriptor.MemoryType |= RENDERER_MODULE_TEXTURE_LOCATION_UNKNOWN; }
                 }
             }
         }
@@ -747,14 +749,16 @@ namespace RendererModule
                             State.Settings.MaxAvailableMemory = total;
 
                             ModuleDescriptor.MemorySize = total;
-                            ModuleDescriptor.MemoryType = 3; // TODO
+                            ModuleDescriptor.MemoryType =
+                                RENDERER_MODULE_TEXTURE_LOCATION_NON_LOCAL_VIDEO_MEMORY
+                                | RENDERER_MODULE_TEXTURE_LOCATION_LOCAL_VIDEO_MEMORY;
                         }
                         else
                         {
-                            State.Settings.MaxAvailableMemory = MIN_DEVICE_AVAIABLE_VIDEO_MEMORY;
+                            State.Settings.MaxAvailableMemory = MIN_DEVICE_AVAILABLE_VIDEO_MEMORY;
 
                             ModuleDescriptor.MemorySize = 0;
-                            ModuleDescriptor.MemoryType = 0; // TODO
+                            ModuleDescriptor.MemoryType = RENDERER_MODULE_TEXTURE_LOCATION_SYSTEM_MEMORY;
                         }
                     }
 
@@ -768,7 +772,7 @@ namespace RendererModule
 
                         State.Settings.MaxAvailableMemory = result == DD_OK
                             ? height * pitch + total
-                            : MIN_DEVICE_AVAIABLE_VIDEO_MEMORY;
+                            : MIN_DEVICE_AVAILABLE_VIDEO_MEMORY;
 
                         ModuleDescriptor.MemorySize = State.Settings.MaxAvailableMemory;
                     }
@@ -781,7 +785,7 @@ namespace RendererModule
 
                         if (State.DX.Instance->GetAvailableVidMem(&caps, &total, &free) == DD_OK)
                         {
-                            if (total != 0) { ModuleDescriptor.MemoryType = ModuleDescriptor.MemoryType | 0x8000; } // TODO
+                            if (total != 0) { ModuleDescriptor.MemoryType |= RENDERER_MODULE_TEXTURE_LOCATION_UNKNOWN; }
                         }
                     }
                 }
@@ -1861,7 +1865,7 @@ namespace RendererModule
             AcquireRendererDeviceTextureFormatIndex(0, 0, 0, 0, 0, 3, 0);
         State.Textures.Formats.Indexes[RENDERER_PIXEL_FORMAT_V8U8] =
             AcquireRendererDeviceTextureFormatIndex(0, 0, 8, 8, 0, 0, 1);
-        State.Textures.Formats.Indexes[RENDERER_PIXEL_FORMAT_17] =
+        State.Textures.Formats.Indexes[RENDERER_PIXEL_FORMAT_X8L8V8U8] =
             AcquireRendererDeviceTextureFormatIndex(0, 0, 8, 8, 8, 0, 2);
         State.Textures.Formats.Indexes[RENDERER_PIXEL_FORMAT_BUMPDUDV_1] =
             AcquireRendererDeviceTextureFormatIndex(0, 0, 5, 5, 6, 0, 3);
@@ -1897,8 +1901,8 @@ namespace RendererModule
             State.Textures.Formats.Indexes[RENDERER_PIXEL_FORMAT_DXT3] != INVALID_TEXTURE_FORMAT_INDEX;
         RendererTextureFormatStates[RENDERER_PIXEL_FORMAT_V8U8] =
             State.Textures.Formats.Indexes[RENDERER_PIXEL_FORMAT_V8U8] != INVALID_TEXTURE_FORMAT_INDEX;
-        RendererTextureFormatStates[RENDERER_PIXEL_FORMAT_17] =
-            State.Textures.Formats.Indexes[RENDERER_PIXEL_FORMAT_17] != INVALID_TEXTURE_FORMAT_INDEX;
+        RendererTextureFormatStates[RENDERER_PIXEL_FORMAT_X8L8V8U8] =
+            State.Textures.Formats.Indexes[RENDERER_PIXEL_FORMAT_X8L8V8U8] != INVALID_TEXTURE_FORMAT_INDEX;
         RendererTextureFormatStates[RENDERER_PIXEL_FORMAT_BUMPDUDV_1] =
             State.Textures.Formats.Indexes[RENDERER_PIXEL_FORMAT_BUMPDUDV_1] != INVALID_TEXTURE_FORMAT_INDEX;
         RendererTextureFormatStates[RENDERER_PIXEL_FORMAT_BUMPDUDV_2] =
@@ -2330,7 +2334,7 @@ namespace RendererModule
     }
 
     // 0x60008dc0
-    u32 ClearRendererViewPort(const u32 x0, const u32 y0, const u32 x1, const u32 y1, const BOOL window)
+    u32 ClearRendererViewPort(const s32 x0, const s32 y0, const s32 x1, const s32 y1, const BOOL window)
     {
         AttemptRenderScene();
 
@@ -3008,7 +3012,7 @@ namespace RendererModule
                 desc.ddpfPixelFormat.dwGBitMask = 0xff00;
                 desc.ddpfPixelFormat.dwBBitMask = 0;
             }
-            else if (tex->Format == RENDERER_PIXEL_FORMAT_17)
+            else if (tex->Format == RENDERER_PIXEL_FORMAT_X8L8V8U8)
             {
                 ZeroMemory(&desc.ddpfPixelFormat, sizeof(DDPIXELFORMAT));
 
@@ -3101,7 +3105,7 @@ namespace RendererModule
                 desc.ddpfPixelFormat.dwGBitMask = 0xff00;
                 desc.ddpfPixelFormat.dwBBitMask = 0;
             }
-            else if (tex->Format == RENDERER_PIXEL_FORMAT_17)
+            else if (tex->Format == RENDERER_PIXEL_FORMAT_X8L8V8U8)
             {
                 ZeroMemory(&desc.ddpfPixelFormat, sizeof(DDPIXELFORMAT));
 

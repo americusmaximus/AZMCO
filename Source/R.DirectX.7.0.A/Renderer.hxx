@@ -68,7 +68,7 @@ SOFTWARE.
 #define MAX_USABLE_TEXTURE_FORMAT_INDEX_COUNT       32
 #define MAX_VERTEX_COUNT                            32768
 #define MAX_WINDOW_COUNT                            65536
-#define MIN_DEVICE_AVAIABLE_VIDEO_MEMORY            (16 * 1024 * 1024) /* ORIGINAL: 0x200000 (2 MB) */
+#define MIN_DEVICE_AVAILABLE_VIDEO_MEMORY           (16 * 1024 * 1024) /* ORIGINAL: 0x200000 (2 MB) */
 #define MIN_WINDOW_INDEX                            8
 
 #define RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT      6
@@ -510,7 +510,7 @@ namespace RendererModule
     u32 AcquireDirectDrawDeviceCount(GUID** uids, HMONITOR** monitors, const char* section);
     u32 AcquirePixelFormat(const DDPIXELFORMAT* format);
     u32 AcquireRendererDeviceCount(void);
-    u32 ClearRendererViewPort(const u32 x0, const u32 y0, const u32 x1, const u32 y1, const BOOL window);
+    u32 ClearRendererViewPort(const s32 x0, const s32 y0, const s32 x1, const s32 y1, const BOOL window);
     u32 DisposeRendererTexture(Renderer::RendererTexture* tex);
     u32 InitializeRendererDevice(void);
     u32 InitializeRendererDeviceAcceleration(void);
