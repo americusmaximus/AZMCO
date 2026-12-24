@@ -59,7 +59,7 @@ namespace RendererModuleValues
 
     u32 PixelFormatSizes[MAX_TEXTURE_FORMAT_COUNT] =
     {
-           0, 1, 1, 2, 2, 3, 4, 2, 1, 2, 2, 2, 8, 16, 16, 0, 0, 0, 0, 2, 3, 0, 0, 2, 4, 2, 4, 2, 4, 4, 0, 0, 0, 0
+        0, 1, 1, 2, 2, 3, 4, 2, 1, 2, 2, 2, 8, 16, 16, 0, 0, 0, 0, 2, 3, 0, 0, 2, 4, 2, 4, 2, 4, 4, 0, 0, 0, 0
     }; // Size in Bytes
 
     BOOL IsTexturePaletteInactive = TRUE;
@@ -121,13 +121,13 @@ namespace RendererModuleValues
            0.03125f, 0.53125f, 0.15625f, 0.65625f
     };
 
-    s32 UnknownArray06[MAX_ACTIVE_UNKNOWN_COUNT] =
-    {
-        0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0
-    }; // TODO
-
     RendererStateRange ActiveRendererStates[RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT] =
     {
         { 0, 74 }, { 100, 110 }, { 200, 215 }, { 300, 315 }, { 400, 415 }, { 700, 715 }
     };
+
+    s32 UnknownArray06[MAX_ACTIVE_UNKNOWN_COUNT] =
+    {
+        0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0
+    }; // TODO
 }
