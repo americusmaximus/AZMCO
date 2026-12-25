@@ -338,9 +338,10 @@ namespace RendererModule
     BOOL SelectRendererTextureStage(const u32 stage, const D3DTEXTURESTAGESTATETYPE type, const DWORD value);
     BOOL UpdateRendererTexture(Renderer::RendererTexture* tex, const u32* pixels, const u32* palette);
     BOOL UpdateRendererTexturePalette(Renderer::RendererTexture* tex, const u32* palette);
-    BOOL UpdateRendererTextureSurface(LPDIRECT3DSURFACE8 surface, const u32 todo_2, D3DRECT* src, const u32* pixels, D3DFORMAT format, const u32 pitch, const u32 todo_7, D3DRECT* dst, const u32 todo_9, const u32 todo_10); // TODO
+    BOOL UpdateRendererTextureRectangle(Renderer::RendererTexture* tex, const u32* pixels, const u32* palette, const s32 x, const s32 y, const s32 width, const s32 height, const s32 size, const s32 level);
     D3DFORMAT AcquireRendererTextureFormat(const u32 format);
     HRESULT InitializeRendererTexture(Renderer::RendererTexture* tex);
+    HRESULT UpdateRendererTextureSurface(LPDIRECT3DSURFACE8 surface, const u32 todo_2, D3DRECT* src, const u32* pixels, D3DFORMAT format, const u32 pitch, const u32 todo_7, D3DRECT* dst, const u32 todo_9, const u32 todo_10); // TODO
     inline u32 AcquireNormal(const f32x3* a, const f32x3* b, const f32x3* c) { const s32 value = (s32)((b->X - a->X) * (c->Y - a->Y) - (c->X - a->X) * (b->Y - a->Y)); return *(u32*)&value; }
     Renderer::RendererTexture* AllocateRendererTexture(const u32 size);
     Renderer::RendererTexture* AllocateRendererTexture(void);

@@ -183,14 +183,14 @@ namespace RendererModule
         {
             if (State.Windows[indx].Stencil != NULL)
             {
-                while (State.Windows[indx].Stencil->Release() != D3D_OK) { }
+                while (State.Windows[indx].Stencil->Release()) { }
 
                 State.Windows[indx].Stencil = NULL;
             }
 
             if (State.Windows[indx].Texture != NULL)
             {
-                while (State.Windows[indx].Texture->Release() != D3D_OK) {}
+                while (State.Windows[indx].Texture->Release()) { }
 
                 State.Windows[indx].Texture = NULL;
 
@@ -2691,21 +2691,20 @@ namespace RendererModule
     {
         if (State.Lock.IsActive) { UnlockGameWindow(NULL); }
 
-        if (tex != NULL && pixels != NULL)
-        {
-            return UpdateRendererTexture(tex, pixels, palette) ? tex : NULL;
-        }
+        if (tex != NULL || pixels != NULL) { return NULL; }
 
-        return NULL;
+        return UpdateRendererTexture(tex, pixels, palette) ? tex : NULL;
     }
 
     // 0x60007a20
     // a.k.a. THRASH_tupdaterect
     DLLAPI RendererTexture* STDCALLAPI UpdateTextureRectangle(RendererTexture* tex, const u32* pixels, const u32* palette, const s32 x, const s32 y, const s32 width, const s32 height, const s32 size, const s32 level)
     {
-        // TODO NOT IMPLEMENTED
+        if (State.Lock.IsActive) { UnlockGameWindow(NULL); }
 
-        return RENDERER_MODULE_FAILURE;
+        if (tex != NULL || pixels != NULL) { return NULL; }
+
+        return UpdateRendererTextureRectangle(tex, pixels, palette, x, y, width, height, size, level) ? tex : NULL;
     }
     
     // 0x600015c0
