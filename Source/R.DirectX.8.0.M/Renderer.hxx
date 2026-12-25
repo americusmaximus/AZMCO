@@ -342,6 +342,7 @@ namespace RendererModule
     D3DFORMAT AcquireRendererTextureFormat(const u32 format);
     HRESULT InitializeRendererTexture(Renderer::RendererTexture* tex);
     inline u32 AcquireNormal(const f32x3* a, const f32x3* b, const f32x3* c) { const s32 value = (s32)((b->X - a->X) * (c->Y - a->Y) - (c->X - a->X) * (b->Y - a->Y)); return *(u32*)&value; }
+    Renderer::RendererTexture* AllocateRendererTexture(const u32 size);
     Renderer::RendererTexture* AllocateRendererTexture(void);
     s32 AcquireRendererStateIndex(const u32 state);
     s32 AcquireSettingsValue(const s32 value, const char* section, const char* name);
@@ -377,5 +378,4 @@ namespace RendererModule
     void SelectRendererFogAlphas(const u8* input, u8* output);
     void SelectRendererStateValue(const u32 state, void* value);
     void UpdateVertex(Renderer::RTLVX* vertex);
-    void* AllocateRendererMemory(const u32 size);
 }
