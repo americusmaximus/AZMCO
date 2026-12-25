@@ -67,13 +67,13 @@ namespace RendererModuleValues
         { 0, 74 }, { 100, 110 }, { 200, 215 }, { 300, 315 }, { 400, 415 }, { 700, 715 }
     };
 
-    u32 TexturePaletteIndexes[MAX_TEXTURE_PALETTE_INDEX_COUNT];
-    u32 TexturePaletteValues[MAX_TEXTURE_PALETTE_INDEX_COUNT];
-
     u32 PixelFormatSizes[MAX_TEXTURE_FORMAT_COUNT] =
     {
         0, 1, 1, 2, 2, 3, 4, 2, 1, 2, 2, 2, 8, 16, 16, 0, 0, 0, 0, 2, 3, 0, 0, 2, 4, 2, 4, 2, 4, 4, 0, 0, 0, 0
     }; // Size in Bytes
 
-    BOOL IsTexturePaletteInactive = TRUE;
+    BOOL IsTexturePaletteValuesRequireInitialization = TRUE;
+
+    u32 TexturePaletteIndexes[MAX_TEXTURE_PALETTE_INDEX_COUNT];
+    u32 TexturePaletteValues[MAX_TEXTURE_PALETTE_INDEX_COUNT];
 }

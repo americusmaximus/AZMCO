@@ -2578,9 +2578,11 @@ namespace RendererModule
     DLLAPI RendererTexture* STDCALLAPI AllocateTexture(const u32 width, const u32 height, const u32 format, const u32 options, const u32 state)
     {
         if (width == 0 || height == 0
-            || State.Textures.Formats[format] == D3DFMT_UNKNOWN || State.Textures.Illegal) { return NULL; }
+            || State.Textures.Formats[format] == D3DFMT_UNKNOWN || State.Textures.Illegal) {
+            return NULL;
+        }
 
-        RendererTexture* tex = tex = AllocateRendererTexture();
+        RendererTexture* tex = AllocateRendererTexture();
 
         if (tex == NULL) { return NULL; }
 
@@ -2592,7 +2594,7 @@ namespace RendererModule
         tex->PixelSize = PixelFormatSizes[format];
 
         tex->Stage = MAKETEXTURESTAGEVALUE(state);
-        tex->MipMapCount = MAKETEXTUREMIPMAPVALUE(state) != 0 ? (MAKETEXTUREMIPMAPVALUE(state) + 1) : 0;
+        tex->MipMapCount = MAKETEXTUREMIPMAPVALUE(state) ? (MAKETEXTUREMIPMAPVALUE(state) + 1) : 0;
 
         tex->Texture = NULL;
 
@@ -2618,7 +2620,7 @@ namespace RendererModule
         tex->Previous = State.Textures.Current;
         State.Textures.Current = tex;
 
-        if (options == RENDERER_TEXTURE_OPTIONS_PALETTE) { tex->Palette = AcquireTexturePalette(); }
+        if (options == RENDERER_TEXTURE_OPTIONS_PALETTE) { tex->Palette = AcquireTexturePaletteIndex(); }
 
         return tex;
     }
@@ -2627,46 +2629,32 @@ namespace RendererModule
     // a.k.a. THRASH_tfree
     DLLAPI u32 STDCALLAPI ReleaseTexture(RendererTexture* tex)
     {
-        if (State.Textures.Current == NULL) { return RENDERER_MODULE_FAILURE; }
-
-        RendererTexture* prev = NULL;
-        RendererTexture* current = State.Textures.Current;
-        RendererTexture* next = NULL;
-
-        do
+        for (RendererTexture* current =
+            State.Textures.Current; current != NULL; current = current->Previous)
         {
             if (current == tex)
             {
-                if (current == State.Textures.Current) { State.Textures.Current = current->Previous; }
-                else if (next != NULL)
+                current->Previous = tex->Previous;
+
+                if (State.Textures.Current == current)
                 {
-                    if (current->Previous == NULL) { next->Previous = NULL; }
-                    else { next->Previous = current->Previous; }
+                    State.Textures.Current = current->Previous;
                 }
 
-                if (current->Texture != NULL)
-                {
-                    while (current->Texture->Release() != D3D_OK) { }
+                if (tex->Texture != NULL) { while (tex->Texture->Release() != 0) { } }
 
-                    current->Texture = NULL;
+                if (tex->Palette != INVALID_TEXTURE_PALETTE_VALUE)
+                {
+                    ReleaseTexturePaletteIndex(tex->Palette);
+
+                    tex->Palette = INVALID_TEXTURE_PALETTE_VALUE;
                 }
 
-                if (current->Palette != INVALID_TEXTURE_PALETTE_VALUE)
-                {
-                    ReleaseTexturePalette(current->Palette);
-
-                    current->Palette = INVALID_TEXTURE_PALETTE_VALUE;
-                }
-
-                DisposeRendererTexture(current);
+                DisposeRendererTexture(tex);
 
                 return RENDERER_MODULE_SUCCESS;
             }
-
-            prev = current->Previous;
-            next = current;
-            current = prev;
-        } while (prev != NULL);
+        }
 
         return RENDERER_MODULE_FAILURE;
     }
@@ -2684,18 +2672,14 @@ namespace RendererModule
         while (State.Textures.Current != NULL)
         {
             RendererTexture* tex = State.Textures.Current;
-
             State.Textures.Current = State.Textures.Current->Previous;
-
             ReleaseTexture(tex);
         }
 
         State.Textures.Current = NULL;
-
         State.Textures.Illegal = FALSE;
 
         BeginRendererScene();
-
         InitializeRenderState55();
 
         return RENDERER_MODULE_SUCCESS;
@@ -2707,7 +2691,10 @@ namespace RendererModule
     {
         if (State.Lock.IsActive) { UnlockGameWindow(NULL); }
 
-        if (tex != NULL && pixels != NULL) { return UpdateRendererTexture(tex, pixels, palette) ? tex : NULL; }
+        if (tex != NULL && pixels != NULL)
+        {
+            return UpdateRendererTexture(tex, pixels, palette) ? tex : NULL;
+        }
 
         return NULL;
     }

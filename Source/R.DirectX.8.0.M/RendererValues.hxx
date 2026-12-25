@@ -61,7 +61,7 @@ namespace RendererModuleValues
 
     extern u32 PixelFormatSizes[MAX_TEXTURE_FORMAT_COUNT];                      // 0x6001c198
 
-    extern BOOL IsTexturePaletteInactive;                                       // 0x6001c220
+    extern BOOL IsTexturePaletteValuesRequireInitialization;                    // 0x6001c220
 
     extern u32 TexturePaletteIndexes[MAX_TEXTURE_PALETTE_INDEX_COUNT];          // 0x6001f040
     extern u32 TexturePaletteValues[MAX_TEXTURE_PALETTE_INDEX_COUNT];           // 0x6001f840

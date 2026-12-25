@@ -1310,7 +1310,7 @@ namespace RendererModule
     // 0x600070c0
     RendererTexture* AllocateRendererTexture(void)
     {
-        return (RendererTexture*)AllocateRendererTexture(sizeof(RendererTexture));
+        return AllocateRendererTexture(sizeof(RendererTexture));
     }
 
     // 0x600070d0

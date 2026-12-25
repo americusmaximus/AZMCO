@@ -1415,7 +1415,7 @@ namespace RendererModule
     // 0x60007af0
     RendererTexture* AllocateRendererTexture(void)
     {
-        return (RendererTexture*)AllocateRendererTexture(sizeof(RendererTexture));
+        return (RendererTexture*)AllocateRendererMemory(sizeof(RendererTexture));
     }
 
     // 0x60007b00
@@ -1458,11 +1458,9 @@ namespace RendererModule
             surface->UnlockRect();
 
             D3DRECT rect;
+            ZeroMemory(&rect, sizeof(D3DRECT));
 
-            rect.x1 = 0;
             rect.x2 = desc.Width;
-
-            rect.y1 = 0;
             rect.y2 = desc.Height;
 
             if (UpdateRendererTextureSurface(surface, 0, &rect, px, tex->TextureFormat, lock.Pitch, 0, &rect, 1, 0) != 0)
@@ -1663,11 +1661,10 @@ namespace RendererModule
     }
 
     // 0x600087c0
-    RendererTexture* AllocateRendererTexture(const u32 size)
+    void* AllocateRendererMemory(const u32 size)
     {
         return State.Lambdas.AllocateMemory != NULL
-            ? (RendererTexture*)State.Lambdas.AllocateMemory(size)
-            : (RendererTexture*)malloc(size);
+            ? State.Lambdas.AllocateMemory(size) : malloc(size);
     }
 
     // 0x600087e0
@@ -1935,112 +1932,99 @@ namespace RendererModule
     }
 
     // 0x60009210
-    void InitializeTexturePalette(void)
+    void InitializeTexturePaletteValues(void)
     {
-        u32 bits = 1;
-        u32 value = 0x4000; // TODO
-
+        u32 count = 1, value = 16384;
         u32* values = TexturePaletteValues;
 
-        for (u32 x = 9; x != 0; x--) // TODO
+        for (u32 x = 9; x != 0; x--)
         {
-            if (bits != 0)
+            if (count != 0)
             {
-                for (u32 xx = bits; xx != 0; xx--)
+                u32* destination = values;
+                for (u32 xx = count; xx != 0; xx--)
                 {
-                    values[xx] = value;
+                    *destination++ = value;
                 }
 
-                values = (u32*)((addr)values + (addr)bits);
+                values += count;
             }
 
-            value = value >> 1;
-            bits = bits << 1;
+            count <<= 1;
+            value >>= 1;
         }
 
         for (u32 x = 0; x < MAX_TEXTURE_PALETTE_INDEX_COUNT; x++)
         {
-            TexturePaletteIndexes[x] = U32_MAX;
+            TexturePaletteIndexes[x] = INVALID_TEXTURE_PALETTE_INDEX;
         }
     }
 
     // 0x60009250
-    void ReleaseTexturePalette(const s32 palette)
+    void ReleaseTexturePaletteIndex(u32 indx)
     {
-        u32 bits = 1;
-        u32 value = 0x4000; // TODO
+        u32 count = 1, value = 16384;
 
-        for (u32 x = 9; x != 0; x--) // TODO
+        for (u32 x = 9; x != 0; x--)
         {
-            value = value >> 1;
-            const u32 indx = (palette / value - 1) + bits;
-            bits = bits << 1;
+            TexturePaletteValues[count + (indx / value - 1)]++;
 
-            TexturePaletteValues[indx] = TexturePaletteValues[indx] + 1;
+            count <<= 1;
+            value >>= 1;
         }
 
-        TexturePaletteIndexes[palette / value] = TexturePaletteIndexes[palette / value] | 1 << ((byte)palette & 0x1f);
+        TexturePaletteIndexes[indx / value] |= 1 << (indx & 0x1F);
     }
 
     // 0x600092b0
-    u32 AcquireTexturePalette()
+    u32 AcquireTexturePaletteIndex(void)
     {
-        if (IsTexturePaletteInactive)
+        if (IsTexturePaletteValuesRequireInitialization)
         {
-            InitializeTexturePalette();
-
-            IsTexturePaletteInactive = FALSE;
+            InitializeTexturePaletteValues();
+            IsTexturePaletteValuesRequireInitialization = FALSE;
         }
 
-        if (TexturePaletteValues[0] == 0) { return U32_MAX; }
+        if (TexturePaletteValues[0] == 0) { return INVALID_TEXTURE_PALETTE_INDEX; }
 
-        u32 i = 0;
-        u32 bits = 1;
-        u32 value = 0;
-        u32 indx = 1;
-        u32 iteration = 9;
+        u32 bits = 1, i = 0, indx = 1, iteration = 9, value = 0;
 
         while (TRUE)
         {
-            i = (value - 1) + indx;
+            i = indx + value - 1;
 
-            for (u32 x = value; x < indx; x = x + 1)
+            for (u32 x = value; x < indx; x++, i++)
             {
                 if (TexturePaletteValues[i] != 0)
                 {
-                    TexturePaletteValues[i] = TexturePaletteValues[i] - 1;
+                    TexturePaletteValues[i]--;
 
                     value = x * 2;
 
                     break;
                 }
-
-                i = i + 1;
             }
 
-            indx = indx << 1;
-            iteration = iteration - 1;
+            indx <<= 1;
+            iteration--;
 
             if (iteration == 0)
             {
-                if (TexturePaletteIndexes[value] == 0) { value = value + 1; }
+                if (TexturePaletteIndexes[value] == 0) { value++; }
 
-                indx = 0;
-
-                do
+                for (indx = 0; indx < 32; indx++)
                 {
                     if ((bits & TexturePaletteIndexes[value]) != 0)
                     {
                         TexturePaletteIndexes[value] = ~bits & TexturePaletteIndexes[value];
 
-                        return value * 0x20 + indx;
+                        return value * 32 + indx;
                     }
 
-                    bits = bits << 1;
-                    indx = indx + 1;
-                } while (indx < 0x20);
+                    bits <<= 1;
+                } while (indx < 32);
 
-                return value * 0x20 + indx;
+                return value * 32 + indx;
             }
         }
     }
