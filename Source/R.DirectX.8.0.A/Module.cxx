@@ -2246,19 +2246,19 @@ namespace RendererModule
 
             result = RENDERER_MODULE_SUCCESS; break;
         }
-        case RENDERER_MODULE_STATE_SELECT_RENDERER_ACTIVE_LAMBDA_DX8:
+        case RENDERER_MODULE_STATE_SELECT_TOGGLE_RENDERER_LAMBDA_DX8:
         {
             if (value != NULL) { State.Lambdas.ToggleRenderer = (RENDERERMODULETOGGLERENDERERLAMBDA)value; }
 
             result = RENDERER_MODULE_SUCCESS; break;
         }
-        case RENDERER_MODULE_STATE_SELECT_RENDERER_INACTIVE_LAMBDA_DX8:
+        case RENDERER_MODULE_STATE_SELECT_TOGGLE_RENDERER_WAIT_LAMBDA_DX8:
         {
             if (value != NULL) { State.Lambdas.ToggleRendererWait = (RENDERERMODULETOGGLERENDERERWAITLAMBDA)value; }
 
             result = RENDERER_MODULE_SUCCESS; break;
         }
-        case RENDERER_MODULE_STATE_SELECT_RENDERER_INACTIVE_LAMBDA_VALUE_DX8:
+        case RENDERER_MODULE_STATE_SELECT_TOGGLE_RENDERER_WAIT_LAMBDA_VALUE_DX8:
         {
             if (value != NULL) { State.Lambdas.ToggleRendererWaitContext = value; }
 

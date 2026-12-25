@@ -58,12 +58,10 @@ namespace RendererModule
         ModuleDescriptor.ClipAlign = 0;
         ModuleDescriptor.DXV = RENDERER_MODULE_VERSION_DX8;
         ModuleDescriptor.Author = RENDERER_MODULE_AUTHOR;
-        ModuleDescriptor.ActiveTextureFormatStatesCount = MAX_USABLE_TEXTURE_FORMAT_COUNT;
+        ModuleDescriptor.ActiveTextureFormatStatesCount = MAX_TEXTURE_FORMAT_COUNT;
         ModuleDescriptor.TextureFormatStates = RendererTextureFormatStates;
-
         ModuleDescriptor.ActiveUnknownValuesCount = MAX_ACTIVE_UNKNOWN_COUNT;
         ModuleDescriptor.UnknownValues = UnknownArray06;
-
         ModuleDescriptor.Capabilities.Capabilities = ModuleDescriptorDeviceCapabilities;
 
         strcpy(ModuleDescriptor.Name, RENDERER_MODULE_NAME);
@@ -77,8 +75,8 @@ namespace RendererModule
     // a.k.a. THRASH_clearwindow
     DLLAPI u32 STDCALLAPI ClearGameWindow(void)
     {
-        return ClearRendererViewPort(
-            State.ViewPort.X0, State.ViewPort.Y0, State.ViewPort.X1, State.ViewPort.Y1, State.Settings.IsWindow);
+        return ClearRendererViewPort(State.ViewPort.X0,
+            State.ViewPort.Y0, State.ViewPort.X1, State.ViewPort.Y1, State.Window.IsWindow);
     }
 
     // 0x600013f0
@@ -98,10 +96,10 @@ namespace RendererModule
 
         vp.X = x0;
         vp.Y = y0;
-        vp.MinZ = 0.0f;
-        vp.MaxZ = 0.9999847f;
         vp.Width = x1 - x0;
         vp.Height = y1 - y0;
+        vp.MinZ = 0.0f;
+        vp.MaxZ = 0.9999847f;
 
         const HRESULT result = State.DX.Device->SetViewport(&vp);
 
@@ -119,41 +117,38 @@ namespace RendererModule
         if ((MAX_WINDOW_COUNT - 1) < (State.Window.Count + MIN_WINDOW_INDEX)) { return RENDERER_MODULE_FAILURE; }
         if (State.Device.Capabilities.Unk32 == 0) { return RENDERER_MODULE_FAILURE; }
 
-        D3DFORMAT sformat = State.Device.Presentation.BackBufferFormat;
-        D3DFORMAT tformat = AcquireRendererTextureFormat(format);
-        D3DFORMAT aformat = (D3DFORMAT)format;
-
-        D3DFORMAT stformat = D3DFMT_D16;
+        D3DFORMAT target_format = State.Device.Presentation.BackBufferFormat;
+        D3DFORMAT texture_format = AcquireRendererTextureFormat(format);
+        D3DFORMAT pixel_format = (D3DFORMAT)format, stencil_format = D3DFMT_D16;
 
         if (options & 1) // TODO
         {
-            aformat = (D3DFORMAT)AcquireRendererDeviceFormat(sformat);
-            tformat = sformat;
-            stformat = State.Device.Presentation.AutoDepthStencilFormat;
+            pixel_format = (D3DFORMAT)AcquireRendererDeviceFormat(target_format);
+            texture_format = target_format;
+            stencil_format = State.Device.Presentation.AutoDepthStencilFormat;
         }
 
-        if (options & 2) { stformat = D3DFMT_UNKNOWN; } // TODO
+        if (options & 2) { stencil_format = D3DFMT_UNKNOWN; } // TODO
 
-        if (State.DX.Instance->CheckDeviceFormat(0, D3DDEVTYPE_HAL, sformat, D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, tformat) != D3D_OK) { return RENDERER_MODULE_FAILURE; }
+        if (State.DX.Instance->CheckDeviceFormat(0, D3DDEVTYPE_HAL, target_format, D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, texture_format) != D3D_OK) { return RENDERER_MODULE_FAILURE; }
 
-        if (stformat != D3DFMT_UNKNOWN)
+        if (stencil_format != D3DFMT_UNKNOWN)
         {
-            if (State.DX.Instance->CheckDeviceFormat(0, D3DDEVTYPE_HAL, sformat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, stformat) != D3D_OK) { return RENDERER_MODULE_FAILURE; }
+            if (State.DX.Instance->CheckDeviceFormat(0, D3DDEVTYPE_HAL, target_format, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, stencil_format) != D3D_OK) { return RENDERER_MODULE_FAILURE; }
         }
 
         IDirect3DTexture8* tex = NULL;
-        if (State.DX.Device->CreateTexture(width, height, 1, D3DUSAGE_RENDERTARGET, tformat, D3DPOOL_DEFAULT, &tex) != D3D_OK) { return RENDERER_MODULE_FAILURE; }
+        if (State.DX.Device->CreateTexture(width, height, 1, D3DUSAGE_RENDERTARGET, texture_format, D3DPOOL_DEFAULT, &tex) != D3D_OK) { return RENDERER_MODULE_FAILURE; }
 
         const u32 indx = State.Window.Count + MIN_WINDOW_INDEX;
 
-        State.Window.Count = State.Window.Count + 1;
+        State.Window.Count++;
+        State.Windows[indx].Texture = tex;
 
-        State.Windows[indx].Surface = tex;
-
-        if (stformat != D3DFMT_UNKNOWN)
+        if (stencil_format != D3DFMT_UNKNOWN)
         {
             IDirect3DSurface8* stencil = NULL;
-            if (State.DX.Device->CreateDepthStencilSurface(width, height, stformat, D3DMULTISAMPLE_NONE, &stencil) != D3D_OK)
+            if (State.DX.Device->CreateDepthStencilSurface(width, height, stencil_format, D3DMULTISAMPLE_NONE, &stencil) != D3D_OK)
             {
                 DestroyGameWindow(indx);
 
@@ -163,15 +158,16 @@ namespace RendererModule
             State.Windows[indx].Stencil = stencil;
         }
 
-        ZeroMemory(&State.Windows[indx].Texture, sizeof(RendererTexture));
+        ZeroMemory(&State.Windows[indx].Details, sizeof(RendererTexture));
 
-        State.Windows[indx].Texture.Width = width;
-        State.Windows[indx].Texture.Height = height;
-        State.Windows[indx].Texture.PixelFormat = aformat;
-        State.Windows[indx].Texture.PixelSize = AcquireRendererDeviceFormatSize(tformat, RendererDeviceFormatSizeBytes);
-        State.Windows[indx].Texture.TextureFormat = tformat;
-        State.Windows[indx].Texture.Texture = State.Windows[indx].Surface;
-        State.Windows[indx].Texture.Palette = INVALID_TEXTURE_PALETTE_VALUE;
+        State.Windows[indx].Details.Width = width;
+        State.Windows[indx].Details.Height = height;
+        State.Windows[indx].Details.PixelFormat = pixel_format;
+        State.Windows[indx].Details.PixelSize =
+            AcquireRendererDeviceFormatSize(texture_format, RendererDeviceFormatSizeBytes);
+        State.Windows[indx].Details.TextureFormat = texture_format;
+        State.Windows[indx].Details.Texture = State.Windows[indx].Texture;
+        State.Windows[indx].Details.Palette = INVALID_TEXTURE_PALETTE_VALUE;
 
         return indx;
     }
@@ -192,13 +188,13 @@ namespace RendererModule
                 State.Windows[indx].Stencil = NULL;
             }
 
-            if (State.Windows[indx].Surface != NULL)
+            if (State.Windows[indx].Texture != NULL)
             {
-                while (State.Windows[indx].Surface->Release() != D3D_OK) {}
+                while (State.Windows[indx].Texture->Release() != D3D_OK) {}
 
-                State.Windows[indx].Surface = NULL;
+                State.Windows[indx].Texture = NULL;
 
-                ZeroMemory(&State.Windows[indx].Texture, sizeof(RendererTexture));
+                ZeroMemory(&State.Windows[indx].Details, sizeof(RendererTexture));
             }
 
             return RENDERER_MODULE_SUCCESS;
@@ -211,84 +207,89 @@ namespace RendererModule
     // a.k.a. THRASH_drawline
     DLLAPI void STDCALLAPI DrawLine(RVX* a, RVX* b)
     {
-        State.Data.Counters.Lines = State.Data.Counters.Lines + 1;
+        State.Data.Counters.Lines++;
 
-        if (AreRenderPacketsComplete(D3DPT_LINELIST, 2)) { RenderAllPackets(); }
+        if (AreRenderPacketsComplete(D3DPT_LINELIST, 2)) { RenderScene(); }
 
         if (State.Data.Packets.Count == 0)
         {
-            State.Data.Packets.Packets[1].Type = D3DPT_LINELIST;
-            State.Data.Packets.Packets[1].Count = 1;
-            State.Data.Packets.Packets[1].Size = 2;
+            State.Data.Packets.Packets[0].Type = D3DPT_LINELIST;
+            State.Data.Packets.Packets[0].PrimitiveCount = 1;
+            State.Data.Packets.Packets[0].VertexCount = 2;
 
             State.Data.Packets.Count = 1;
         }
-        else if (State.Data.Packets.Packets[State.Data.Packets.Count].Type == D3DPT_LINELIST)
+        else if (State.Data.Packets.Packets[State.Data.Packets.Count - 1].Type == D3DPT_LINELIST)
         {
-            State.Data.Packets.Packets[State.Data.Packets.Count].Count =
-                State.Data.Packets.Packets[State.Data.Packets.Count].Count + 1;
-
-            State.Data.Packets.Packets[State.Data.Packets.Count].Size =
-                State.Data.Packets.Packets[State.Data.Packets.Count].Size + 2;
+            State.Data.Packets.Packets[State.Data.Packets.Count - 1].PrimitiveCount++;
+            State.Data.Packets.Packets[State.Data.Packets.Count - 1].VertexCount += 2;
         }
         else
         {
             State.Data.Packets.Packets[State.Data.Packets.Count].Type = D3DPT_LINELIST;
-            State.Data.Packets.Packets[State.Data.Packets.Count].Count = 1;
-            State.Data.Packets.Packets[State.Data.Packets.Count].Size = 2;
+            State.Data.Packets.Packets[State.Data.Packets.Count].PrimitiveCount = 1;
+            State.Data.Packets.Packets[State.Data.Packets.Count].VertexCount = 2;
 
-            State.Data.Packets.Count = State.Data.Packets.Count + 1;
+            State.Data.Packets.Count++;
         }
 
-        RVX* buffer = NULL;
+        BYTE* lock = NULL;
         State.Data.Vertexes.Buffer->Lock(State.Data.Vertexes.Count * RendererVertexSize,
-            RendererVertexSize * 2, (BYTE**)&buffer, D3DLOCK_NOOVERWRITE);
+            RendererVertexSize * 2, &lock, D3DLOCK_NOOVERWRITE);
 
-        memcpy(buffer, a, RendererVertexSize);
-        memcpy((void*)((addr)buffer + (addr)RendererVertexSize), b, RendererVertexSize);
+        RTLVX* va = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * 0));
+        RTLVX* vb = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * 1));
 
-        UpdateVertexValues((RTLVX2*)buffer);
-        UpdateVertexValues((RTLVX2*)((addr)buffer + (addr)RendererVertexSize));
+        CopyMemory(va, a, RendererVertexSize);
+        CopyMemory(vb, b, RendererVertexSize);
+
+        UpdateVertex(va);
+        UpdateVertex(vb);
 
         State.Data.Vertexes.Buffer->Unlock();
-
-        State.Data.Vertexes.Count = State.Data.Vertexes.Count + 2;
+        State.Data.Vertexes.Count += 2;
     }
 
     // 0x60002be0
     // a.k.a. THRASH_drawlinemesh
     DLLAPI void STDCALLAPI DrawLineMesh(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
-        State.Data.Counters.Lines = State.Data.Counters.Lines + count;
+        State.Data.Counters.Lines += count;
 
-        u32 a = 0;
-        u32 b = 0;
-
+        u32 indxA = 0, indxB = 1;
         for (u32 x = 0; x < count; x++)
         {
-            void* indxs = (void*)((addr)indexes + (addr)(x * RendererIndexSize * 2));
+            if (indexes != NULL)
+            {
+                switch (RendererIndexSize)
+                {
+                case RENDERER_MODULE_INDEX_SIZE_1:
+                {
+                    indxA = ((u8*)indexes)[x * 2 + 0];
+                    indxB = ((u8*)indexes)[x * 2 + 1]; break;
+                }
+                case RENDERER_MODULE_INDEX_SIZE_2:
+                case RENDERER_MODULE_INDEX_SIZE_8:
+                {
+                    indxA = ((u16*)indexes)[x * 2 + 0];
+                    indxB = ((u16*)indexes)[x * 2 + 1]; break;
+                }
+                case RENDERER_MODULE_INDEX_SIZE_4:
+                {
+                    indxA = ((u32*)indexes)[x * 2 + 0];
+                    indxB = ((u32*)indexes)[x * 2 + 1]; break;
+                }
+                }
+            }
 
-            if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_1)
-            {
-                a = ((u8*)indxs)[0];
-                b = ((u8*)indxs)[1];
-            }
-            else if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_2
-                || RendererIndexSize != RENDERER_MODULE_INDEX_SIZE_4)
-            {
-                a = ((u16*)indxs)[0];
-                b = ((u16*)indxs)[1];
-            }
-            else
-            {
-                a = ((u32*)indxs)[0];
-                b = ((u32*)indxs)[1];
-            }
+            RVX* a = (RVX*)((addr)vertexes + (addr)(RendererVertexSize * indxA));
+            RVX* b = (RVX*)((addr)vertexes + (addr)(RendererVertexSize * indxB));
 
-            DrawLine((RVX*)((addr)vertexes + (addr)(a * RendererVertexSize)),
-                (RVX*)((addr)vertexes + (addr)(b * RendererVertexSize)));
+            DrawLine(a, b);
+
+            if (indexes == NULL) { indxA += 2; indxB += 2; }
         }
     }
 
@@ -296,11 +297,9 @@ namespace RendererModule
     // a.k.a. THRASH_drawlinestrip
     DLLAPI void STDCALLAPI DrawLineStrip(const u32 count, RVX* vertexes)
     {
-        if ((s32)count <= 0) { return; }
+        const RTLVX* points = (RTLVX*)vertexes;
 
-        const RTLVX* vs = (RTLVX*)vertexes;
-
-        for (u32 x = 0; x < count; x++) { DrawLine((RVX*)&vs[x + 0], (RVX*)&vs[x + 1]); }
+        for (u32 x = 0; x < count; x++) { DrawLine((RVX*)&points[x + 0], (RVX*)&points[x + 1]); }
     }
 
     // 0x60002c70
@@ -308,115 +307,117 @@ namespace RendererModule
     // NOTE: Never being called by the application.
     DLLAPI void STDCALLAPI DrawLineStrips(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
-        State.Data.Counters.Lines = State.Data.Counters.Lines + 1;
+        State.Data.Counters.Lines++;
 
         if ((count % 2) != 0) { return; }
 
-        if (AreRenderPacketsComplete(D3DPT_LINESTRIP, count + 1)) { RenderAllPackets(); }
+        if (AreRenderPacketsComplete(D3DPT_LINESTRIP, count + 1)) { RenderScene(); }
 
         State.Data.Packets.Packets[State.Data.Packets.Count].Type = D3DPT_LINESTRIP;
-        State.Data.Packets.Packets[State.Data.Packets.Count].Count = count;
-        State.Data.Packets.Packets[State.Data.Packets.Count].Size = count + 1;
+        State.Data.Packets.Packets[State.Data.Packets.Count].PrimitiveCount = count;
+        State.Data.Packets.Packets[State.Data.Packets.Count].VertexCount = count + 1;
 
-        State.Data.Packets.Count = State.Data.Packets.Count + 1;
+        State.Data.Packets.Count++;
 
-        RVX* buffer = NULL;
+        BYTE* lock = NULL;
         State.Data.Vertexes.Buffer->Lock(State.Data.Vertexes.Count * RendererVertexSize,
-            RendererVertexSize * (count + 1), (BYTE**)&buffer, D3DLOCK_NOOVERWRITE);
+            RendererVertexSize * (count + 1), &lock, D3DLOCK_NOOVERWRITE);
 
-        for (u32 x = 0; x < (count + 1); x++)
+        u32 indx = 0;
+        for (u32 x = 0; x < count + 1; x++)
         {
-            u32 indx = 0;
-
+            if (indexes != NULL)
             {
-                void* indxs = (void*)((addr)indexes + (addr)(x * RendererIndexSize));
-
-                if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_1) { indx = ((u8*)indxs)[0]; }
-                else if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_2 || RendererIndexSize != RENDERER_MODULE_INDEX_SIZE_4) { indx = ((u16*)indxs)[0]; }
-                else { indx = ((u32*)indxs)[0]; }
+                switch (RendererIndexSize)
+                {
+                case RENDERER_MODULE_INDEX_SIZE_1: { indx = ((u8*)indexes)[x]; break; }
+                case RENDERER_MODULE_INDEX_SIZE_2:
+                case RENDERER_MODULE_INDEX_SIZE_8: { indx = ((u16*)indexes)[x]; break; }
+                case RENDERER_MODULE_INDEX_SIZE_4: { indx = ((u32*)indexes)[x]; break; }
+                }
             }
 
-            RVX* vertex = (RVX*)((addr)buffer + (addr)(indx * RendererVertexSize));
+            RTLVX* src = (RTLVX*)((addr)vertexes + (addr)(RendererVertexSize * indx));
+            RTLVX* dst = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * x));
 
-            memcpy(vertex, (RVX*)((addr)vertexes + (addr)(indx * RendererVertexSize)), RendererVertexSize);
+            CopyMemory(dst, src, RendererVertexSize);
+            UpdateVertex(dst);
 
-            UpdateVertexValues((RTLVX2*)vertex);
+            if (indexes == NULL) { indx++; }
         }
 
         State.Data.Vertexes.Buffer->Unlock();
-
-        State.Data.Vertexes.Count = State.Data.Vertexes.Count + count + 1;
+        State.Data.Vertexes.Count += count + 1;
     }
 
     // 0x60002dc0
     // a.k.a. THRASH_drawpoint
     DLLAPI void STDCALLAPI DrawPoint(RVX* vertex)
     {
-        State.Data.Counters.Vertexes = State.Data.Counters.Vertexes + 1;
+        State.Data.Counters.Points++;
 
-        if (AreRenderPacketsComplete(D3DPT_POINTLIST, 1)) { RenderAllPackets(); }
+        if (AreRenderPacketsComplete(D3DPT_POINTLIST, 1)) { RenderScene(); }
 
         if (State.Data.Packets.Count == 0)
         {
             State.Data.Packets.Packets[0].Type = D3DPT_POINTLIST;
-            State.Data.Packets.Packets[0].Count = 1;
-            State.Data.Packets.Packets[0].Size = 1;
+            State.Data.Packets.Packets[0].PrimitiveCount = 1;
+            State.Data.Packets.Packets[0].VertexCount = 1;
 
             State.Data.Packets.Count = 1;
         }
-        else if (State.Data.Packets.Packets[State.Data.Packets.Count].Type == D3DPT_POINTLIST)
+        else if (State.Data.Packets.Packets[State.Data.Packets.Count - 1].Type == D3DPT_POINTLIST)
         {
-            State.Data.Packets.Packets[State.Data.Packets.Count].Count =
-                State.Data.Packets.Packets[State.Data.Packets.Count].Count + 1;
-
-            State.Data.Packets.Packets[State.Data.Packets.Count].Size =
-                State.Data.Packets.Packets[State.Data.Packets.Count].Size + 1;
+            State.Data.Packets.Packets[State.Data.Packets.Count - 1].PrimitiveCount++;
+            State.Data.Packets.Packets[State.Data.Packets.Count - 1].VertexCount++;
         }
         else
         {
             State.Data.Packets.Packets[State.Data.Packets.Count].Type = D3DPT_POINTLIST;
-            State.Data.Packets.Packets[State.Data.Packets.Count].Count = 1;
-            State.Data.Packets.Packets[State.Data.Packets.Count].Size = 1;
+            State.Data.Packets.Packets[State.Data.Packets.Count].PrimitiveCount = 1;
+            State.Data.Packets.Packets[State.Data.Packets.Count].VertexCount = 1;
 
             State.Data.Packets.Count = State.Data.Packets.Count + 1;
         }
 
-        RVX* buffer = NULL;
+        BYTE* lock = NULL;
         State.Data.Vertexes.Buffer->Lock(State.Data.Vertexes.Count * RendererVertexSize,
-            RendererVertexSize, (BYTE**)&buffer, D3DLOCK_NOOVERWRITE);
+            RendererVertexSize, &lock, D3DLOCK_NOOVERWRITE);
 
-        memcpy(buffer, vertex, RendererVertexSize);
-
-        UpdateVertexValues((RTLVX2*)buffer);
+        CopyMemory(lock, vertex, RendererVertexSize);
+        UpdateVertex((RTLVX*)lock);
 
         State.Data.Vertexes.Buffer->Unlock();
-
-        State.Data.Vertexes.Count = State.Data.Vertexes.Count + 1;
+        State.Data.Vertexes.Count++;
     }
 
     // 0x60002ec0
     // a.k.a. THRASH_drawpointmesh
     DLLAPI void STDCALLAPI DrawPointMesh(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
-        State.Data.Counters.Vertexes = State.Data.Counters.Vertexes + count;
+        State.Data.Counters.Points += count;
 
+        u32 indx = 0;
         for (u32 x = 0; x < count; x++)
         {
-            u32 indx = 0;
-
+            if (indexes != NULL)
             {
-                void* indxs = (void*)((addr)indexes + (addr)(x * RendererIndexSize));
-
-                if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_1) { indx = ((u8*)indxs)[0]; }
-                else if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_2 || RendererIndexSize != RENDERER_MODULE_INDEX_SIZE_4) { indx = ((u16*)indxs)[0]; }
-                else { indx = ((u32*)indxs)[0]; }
+                switch (RendererIndexSize)
+                {
+                case RENDERER_MODULE_INDEX_SIZE_1: { indx = ((u8*)indexes)[x]; break; }
+                case RENDERER_MODULE_INDEX_SIZE_2:
+                case RENDERER_MODULE_INDEX_SIZE_8: { indx = ((u16*)indexes)[x]; break; }
+                case RENDERER_MODULE_INDEX_SIZE_4: { indx = ((u32*)indexes)[x]; break; }
+                }
             }
 
-            DrawPoint((RVX*)((addr)vertexes + (addr)(indx * RendererVertexSize)));
+            DrawPoint((RVX*)((addr)vertexes + (addr)(RendererVertexSize * indx)));
+
+            if (indexes == NULL) { indx++; }
         }
     }
 
@@ -424,135 +425,130 @@ namespace RendererModule
     // a.k.a. THRASH_drawpointstrip
     DLLAPI void STDCALLAPI DrawPointStrip(const u32 count, RVX* vertexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
-        const RTLVX* vs = (RTLVX*)vertexes;
+        RTLVX* points = (RTLVX*)vertexes;
 
-        for (u32 x = 0; x < count; x++) { DrawPoint((RVX*)&vs[x + 0]); }
+        for (u32 x = 0; x < count; x++) { DrawPoint((RVX*)&points[x]); }
     }
 
     // 0x60002790
     // a.k.a. THRASH_drawquad
     DLLAPI void STDCALLAPI DrawQuad(RVX* a, RVX* b, RVX* c, RVX* d)
     {
-        State.Data.Counters.Quads = State.Data.Counters.Quads + 1;
+        State.Data.Counters.Quads++;
 
-        if (AreRenderPacketsComplete(D3DPT_TRIANGLELIST, 6)) { RenderAllPackets(); }
+        if (AreRenderPacketsComplete(D3DPT_TRIANGLELIST, 6)) { RenderScene(); }
 
         if (State.Data.Packets.Count == 0)
         {
             State.Data.Packets.Packets[0].Type = D3DPT_TRIANGLELIST;
-            State.Data.Packets.Packets[0].Count = 2;
-            State.Data.Packets.Packets[0].Size = 6;
+            State.Data.Packets.Packets[0].PrimitiveCount = 2;
+            State.Data.Packets.Packets[0].VertexCount = 6;
 
             State.Data.Packets.Count = 1;
         }
-        else if (State.Data.Packets.Packets[State.Data.Packets.Count].Type == D3DPT_TRIANGLELIST)
+        else if (State.Data.Packets.Packets[State.Data.Packets.Count - 1].Type == D3DPT_TRIANGLELIST)
         {
-            State.Data.Packets.Packets[State.Data.Packets.Count].Count =
-                State.Data.Packets.Packets[State.Data.Packets.Count].Count + 2;
-
-            State.Data.Packets.Packets[State.Data.Packets.Count].Size =
-                State.Data.Packets.Packets[State.Data.Packets.Count].Size + 6;
+            State.Data.Packets.Packets[State.Data.Packets.Count - 1].PrimitiveCount += 2;
+            State.Data.Packets.Packets[State.Data.Packets.Count - 1].VertexCount += 6;
         }
         else
         {
             State.Data.Packets.Packets[State.Data.Packets.Count].Type = D3DPT_TRIANGLELIST;
-            State.Data.Packets.Packets[State.Data.Packets.Count].Count = 2;
-            State.Data.Packets.Packets[State.Data.Packets.Count].Size = 6;
+            State.Data.Packets.Packets[State.Data.Packets.Count].PrimitiveCount = 2;
+            State.Data.Packets.Packets[State.Data.Packets.Count].VertexCount = 6;
 
-            State.Data.Packets.Count = State.Data.Packets.Count + 1;
+            State.Data.Packets.Count++;
         }
 
-        RVX* buffer = NULL;
+        BYTE* lock = NULL;
         State.Data.Vertexes.Buffer->Lock(State.Data.Vertexes.Count * RendererVertexSize,
-            RendererVertexSize * 4, (BYTE**)&buffer, D3DLOCK_NOOVERWRITE);
+            RendererVertexSize * 6, &lock, D3DLOCK_NOOVERWRITE);
 
-        // A
         {
-            memcpy((void*)((addr)buffer + (addr)(RendererVertexSize * 0)), a, RendererVertexSize);
-            UpdateVertexValues((RTLVX2*)((addr)buffer + (addr)(RendererVertexSize * 0)));
+            RTLVX* va = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * 0));
+            RTLVX* vb = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * 1));
+            RTLVX* vc = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * 2));
+
+            CopyMemory(va, a, RendererVertexSize);
+            CopyMemory(vb, b, RendererVertexSize);
+            CopyMemory(vc, c, RendererVertexSize);
+
+            UpdateVertex(va);
+            UpdateVertex(vb);
+            UpdateVertex(vc);
         }
 
-        // B
         {
-            memcpy((void*)((addr)buffer + (addr)(RendererVertexSize * 1)), b, RendererVertexSize);
-            UpdateVertexValues((RTLVX2*)((addr)buffer + (addr)(RendererVertexSize * 1)));
-        }
+            RTLVX* va = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * 3));
+            RTLVX* vc = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * 4));
+            RTLVX* vd = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * 5));
 
-        // C
-        {
-            memcpy((void*)((addr)buffer + (addr)(RendererVertexSize * 2)), c, RendererVertexSize);
-            UpdateVertexValues((RTLVX2*)((addr)buffer + (addr)(RendererVertexSize * 2)));
-        }
+            CopyMemory(va, a, RendererVertexSize);
+            CopyMemory(vc, c, RendererVertexSize);
+            CopyMemory(vd, d, RendererVertexSize);
 
-        // A
-        {
-            memcpy((void*)((addr)buffer + (addr)(RendererVertexSize * 3)), a, RendererVertexSize);
-            UpdateVertexValues((RTLVX2*)((addr)buffer + (addr)(RendererVertexSize * 3)));
-        }
-
-        // C
-        {
-            memcpy((void*)((addr)buffer + (addr)(RendererVertexSize * 4)), c, RendererVertexSize);
-            UpdateVertexValues((RTLVX2*)((addr)buffer + (addr)(RendererVertexSize * 4)));
-        }
-
-        // D
-        {
-            memcpy((void*)((addr)buffer + (addr)(RendererVertexSize * 5)), d, RendererVertexSize);
-            UpdateVertexValues((RTLVX2*)((addr)buffer + (addr)(RendererVertexSize * 5)));
+            UpdateVertex(va);
+            UpdateVertex(vc);
+            UpdateVertex(vd);
         }
 
         State.Data.Vertexes.Buffer->Unlock();
-
-        State.Data.Vertexes.Count = State.Data.Vertexes.Count + 6;
+        State.Data.Vertexes.Count += 6;
     }
 
     // 0x600029b0
     // a.k.a. THRASH_drawquadmesh
     DLLAPI void STDCALLAPI DrawQuadMesh(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
-        State.Data.Counters.Quads = State.Data.Counters.Quads + count;
+        State.Data.Counters.Quads += count;
 
-        u32 a = 0;
-        u32 b = 0;
-        u32 c = 0;
-        u32 d = 0;
-
+        u32 indxA = 0, indxB = 1, indxC = 2, indxD = 3;
         for (u32 x = 0; x < count; x++)
         {
-            void* indxs = (void*)((addr)indexes + (addr)(x * RendererIndexSize * 4));
+            if (indexes != NULL)
+            {
+                switch (RendererIndexSize)
+                {
+                case RENDERER_MODULE_INDEX_SIZE_1:
+                {
+                    indxA = ((u8*)indexes)[x * 4 + 0];
+                    indxB = ((u8*)indexes)[x * 4 + 1];
+                    indxC = ((u8*)indexes)[x * 4 + 2];
+                    indxD = ((u8*)indexes)[x * 4 + 3]; break;
+                }
+                case RENDERER_MODULE_INDEX_SIZE_2:
+                case RENDERER_MODULE_INDEX_SIZE_8:
+                {
+                    indxA = ((u16*)indexes)[x * 4 + 0];
+                    indxB = ((u16*)indexes)[x * 4 + 1];
+                    indxC = ((u16*)indexes)[x * 4 + 2];
+                    indxD = ((u16*)indexes)[x * 4 + 3]; break;
+                }
+                case RENDERER_MODULE_INDEX_SIZE_4:
+                {
+                    indxA = ((u32*)indexes)[x * 4 + 0];
+                    indxB = ((u32*)indexes)[x * 4 + 1];
+                    indxC = ((u32*)indexes)[x * 4 + 2];
+                    indxD = ((u32*)indexes)[x * 4 + 3]; break;
+                }
+                }
+            }
 
-            if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_1)
-            {
-                a = ((u8*)indxs)[0];
-                b = ((u8*)indxs)[1];
-                c = ((u8*)indxs)[2];
-                d = ((u8*)indxs)[3];
-            }
-            else if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_2
-                || RendererIndexSize != RENDERER_MODULE_INDEX_SIZE_4)
-            {
-                a = ((u16*)indxs)[0];
-                b = ((u16*)indxs)[1];
-                c = ((u16*)indxs)[2];
-                d = ((u16*)indxs)[3];
-            }
-            else
-            {
-                a = ((u32*)indxs)[0];
-                b = ((u32*)indxs)[1];
-                c = ((u32*)indxs)[2];
-                d = ((u32*)indxs)[3];
-            }
+            RVX* a = (RVX*)((addr)vertexes + (addr)(RendererVertexSize * indxA));
+            RVX* b = (RVX*)((addr)vertexes + (addr)(RendererVertexSize * indxB));
+            RVX* c = (RVX*)((addr)vertexes + (addr)(RendererVertexSize * indxC));
+            RVX* d = (RVX*)((addr)vertexes + (addr)(RendererVertexSize * indxD));
 
-            DrawQuad((RVX*)((addr)vertexes + (addr)(a * RendererVertexSize)),
-                (RVX*)((addr)vertexes + (addr)(b * RendererVertexSize)),
-                (RVX*)((addr)vertexes + (addr)(c * RendererVertexSize)),
-                (RVX*)((addr)vertexes + (addr)(d * RendererVertexSize)));
+            DrawQuad(a, b, c, d);
+
+            if (indexes == NULL)
+            {
+                indxA += 4; indxB += 4; indxC += 4; indxD += 4;
+            }
         }
     }
 
@@ -561,17 +557,16 @@ namespace RendererModule
     // NOTE: Never being called by the application.
     DLLAPI void STDCALLAPI DrawSprite(RVX* a, RVX* b)
     {
-        RTLVX c;
-        memcpy(&c, b, RendererVertexSize);
+        RTLVX2 c, d;
+
+        CopyMemory(&c, b, RendererVertexSize);
+        CopyMemory(&d, b, RendererVertexSize);
 
         c.XYZ.Y = ((RTLVX*)a)->XYZ.Y;
-        c.UV.Y = ((RTLVX*)a)->UV.Y;
-
-        RTLVX d;
-        memcpy(&d, b, RendererVertexSize);
+        c.UV1.Y = ((RTLVX*)a)->UV.Y;
 
         d.XYZ.X = ((RTLVX*)a)->XYZ.X;
-        d.UV.X = ((RTLVX*)a)->XYZ.X;
+        d.UV1.X = ((RTLVX*)a)->UV.X;
 
         DrawQuad(a, (RVX*)&c, b, (RVX*)&d);
     }
@@ -581,34 +576,33 @@ namespace RendererModule
     // NOTE: Never being called by the application.
     DLLAPI void STDCALLAPI DrawSpriteMesh(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
-        u32 a = 0;
-        u32 b = 0;
-
+        u32 indxA = 0, indxB = 0;
         for (u32 x = 0; x < count; x++)
         {
-            void* indxs = (void*)((addr)indexes + (addr)(x * RendererIndexSize * 2));
+            switch (RendererIndexSize)
+            {
+            case RENDERER_MODULE_INDEX_SIZE_1:
+            {
+                indxA = ((u8*)indexes)[x * 2 + 0];
+                indxB = ((u8*)indexes)[x * 2 + 1]; break;
+            }
+            case RENDERER_MODULE_INDEX_SIZE_2:
+            case RENDERER_MODULE_INDEX_SIZE_8:
+            {
+                indxA = ((u16*)indexes)[x * 2 + 0];
+                indxB = ((u16*)indexes)[x * 2 + 1]; break;
+            }
+            case RENDERER_MODULE_INDEX_SIZE_4:
+            {
+                indxA = ((u32*)indexes)[x * 2 + 0];
+                indxB = ((u32*)indexes)[x * 2 + 1]; break;
+            }
+            }
 
-            if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_1)
-            {
-                a = ((u8*)indxs)[0];
-                b = ((u8*)indxs)[1];
-            }
-            else if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_2
-                || RendererIndexSize != RENDERER_MODULE_INDEX_SIZE_4)
-            {
-                a = ((u16*)indxs)[0];
-                b = ((u16*)indxs)[1];
-            }
-            else
-            {
-                a = ((u32*)indxs)[0];
-                b = ((u32*)indxs)[1];
-            }
-
-            DrawSprite((RVX*)((addr)vertexes + (addr)(a * RendererVertexSize)),
-                (RVX*)((addr)vertexes + (addr)(b * RendererVertexSize)));
+            DrawSprite((RVX*)((addr)vertexes + (addr)(RendererVertexSize * indxA)),
+                (RVX*)((addr)vertexes + (addr)(RendererVertexSize * indxB)));
         }
     }
 
@@ -619,60 +613,50 @@ namespace RendererModule
         if (State.Settings.Cull == RENDERER_CULL_MODE_NONE
             || (AcquireNormal((f32x3*)a, (f32x3*)b, (f32x3*)c) & RENDERER_CULL_MODE_COUNTER_CLOCK_WISE) != State.Settings.Cull)
         {
-            State.Data.Counters.Triangles = State.Data.Counters.Triangles + 1;
+            State.Data.Counters.Triangles++;
 
-            if (AreRenderPacketsComplete(D3DPT_TRIANGLELIST, 3)) { RenderAllPackets(); }
+            if (AreRenderPacketsComplete(D3DPT_TRIANGLELIST, 3)) { RenderScene(); }
 
             if (State.Data.Packets.Count == 0)
             {
                 State.Data.Packets.Packets[0].Type = D3DPT_TRIANGLELIST;
-                State.Data.Packets.Packets[0].Count = 1;
-                State.Data.Packets.Packets[0].Size = 3;
+                State.Data.Packets.Packets[0].PrimitiveCount = 1;
+                State.Data.Packets.Packets[0].VertexCount = 3;
 
                 State.Data.Packets.Count = 1;
             }
-            else if (State.Data.Packets.Packets[State.Data.Packets.Count].Type == D3DPT_TRIANGLELIST)
+            else if (State.Data.Packets.Packets[State.Data.Packets.Count - 1].Type == D3DPT_TRIANGLELIST)
             {
-                State.Data.Packets.Packets[State.Data.Packets.Count].Count =
-                    State.Data.Packets.Packets[State.Data.Packets.Count].Count + 1;
-
-                State.Data.Packets.Packets[State.Data.Packets.Count].Size =
-                    State.Data.Packets.Packets[State.Data.Packets.Count].Size + 3;
+                State.Data.Packets.Packets[State.Data.Packets.Count - 1].PrimitiveCount++;
+                State.Data.Packets.Packets[State.Data.Packets.Count - 1].VertexCount += 3;
             }
             else
             {
                 State.Data.Packets.Packets[State.Data.Packets.Count].Type = D3DPT_TRIANGLELIST;
-                State.Data.Packets.Packets[State.Data.Packets.Count].Count = 1;
-                State.Data.Packets.Packets[State.Data.Packets.Count].Size = 3;
+                State.Data.Packets.Packets[State.Data.Packets.Count].PrimitiveCount = 1;
+                State.Data.Packets.Packets[State.Data.Packets.Count].VertexCount = 3;
 
-                State.Data.Packets.Count = State.Data.Packets.Count + 1;
+                State.Data.Packets.Count++;
             }
 
-            RVX* buffer = NULL;
+            BYTE* lock = NULL;
             State.Data.Vertexes.Buffer->Lock(State.Data.Vertexes.Count * RendererVertexSize,
-                RendererVertexSize * 3, (BYTE**)&buffer, D3DLOCK_NOOVERWRITE);
+                RendererVertexSize * 3, &lock, D3DLOCK_NOOVERWRITE);
 
-            // A
-            {
-                memcpy((void*)((addr)buffer + (addr)(RendererVertexSize * 0)), a, RendererVertexSize);
-                UpdateVertexValues((RTLVX2*)((addr)buffer + (addr)(RendererVertexSize * 0)));
-            }
+            RTLVX* va = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * 0));
+            RTLVX* vb = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * 1));
+            RTLVX* vc = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * 2));
 
-            // B
-            {
-                memcpy((void*)((addr)buffer + (addr)(RendererVertexSize * 1)), b, RendererVertexSize);
-                UpdateVertexValues((RTLVX2*)((addr)buffer + (addr)(RendererVertexSize * 1)));
-            }
+            CopyMemory(va, a, RendererVertexSize);
+            CopyMemory(vb, b, RendererVertexSize);
+            CopyMemory(vc, c, RendererVertexSize);
 
-            // C
-            {
-                memcpy((void*)((addr)buffer + (addr)(RendererVertexSize * 2)), c, RendererVertexSize);
-                UpdateVertexValues((RTLVX2*)((addr)buffer + (addr)(RendererVertexSize * 2)));
-            }
+            UpdateVertex(va);
+            UpdateVertex(vb);
+            UpdateVertex(vc);
 
             State.Data.Vertexes.Buffer->Unlock();
-
-            State.Data.Vertexes.Count = State.Data.Vertexes.Count + 3;
+            State.Data.Vertexes.Count += 3;
         }
     }
 
@@ -680,91 +664,102 @@ namespace RendererModule
     // a.k.a. THRASH_drawtrifan
     DLLAPI void STDCALLAPI DrawTriangleFan(const u32 count, RVX* vertexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
-        const RTLVX* vs = (RTLVX*)vertexes;
+        const RTLVX* points = (RTLVX*)vertexes;
 
-        for (u32 x = 0; x < count; x++) { DrawTriangle(vertexes, (RVX*)&vs[x + 1], (RVX*)&vs[x + 2]); }
+        for (u32 x = 0; x < count; x++) { DrawTriangle(vertexes, (RVX*)&points[x + 1], (RVX*)&points[x + 2]); }
     }
 
     // 0x60002650
     // a.k.a. THRASH_drawtrifan
     DLLAPI void STDCALLAPI DrawTriangleFans(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        State.Data.Counters.Fans = State.Data.Counters.Fans + 1;
+        State.Data.Counters.Fans++;
 
-        if (AreRenderPacketsComplete(D3DPT_TRIANGLEFAN, count + 2)) { RenderAllPackets(); }
+        if (AreRenderPacketsComplete(D3DPT_TRIANGLEFAN, count + 2)) { RenderScene(); }
 
         State.Data.Packets.Packets[State.Data.Packets.Count].Type = D3DPT_TRIANGLEFAN;
-        State.Data.Packets.Packets[State.Data.Packets.Count].Count = count;
-        State.Data.Packets.Packets[State.Data.Packets.Count].Size = count + 2;
+        State.Data.Packets.Packets[State.Data.Packets.Count].PrimitiveCount = count;
+        State.Data.Packets.Packets[State.Data.Packets.Count].VertexCount = count + 2;
 
-        State.Data.Packets.Count = State.Data.Packets.Count + 1;
+        State.Data.Packets.Count++;
 
-        RVX* buffer = NULL;
+        BYTE* lock = NULL;
         State.Data.Vertexes.Buffer->Lock(State.Data.Vertexes.Count * RendererVertexSize,
-            RendererVertexSize * (count + 2), (BYTE**)&buffer, D3DLOCK_NOOVERWRITE);
+            RendererVertexSize * (count + 2), &lock, D3DLOCK_NOOVERWRITE);
 
-        for (u32 x = 0; x < (count + 2); x++)
+        u32 indx = 0;
+        for (u32 x = 0; x < count + 2; x++)
         {
-            u32 indx = 0;
-
+            if (indexes != NULL)
             {
-                void* indxs = (void*)((addr)indexes + (addr)(x * RendererIndexSize));
-
-                if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_1) { indx = ((u8*)indxs)[0]; }
-                else if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_2 || RendererIndexSize != RENDERER_MODULE_INDEX_SIZE_4) { indx = ((u16*)indxs)[0]; }
-                else { indx = ((u32*)indxs)[0]; }
+                switch (RendererIndexSize)
+                {
+                case RENDERER_MODULE_INDEX_SIZE_1: { indx = ((u8*)indexes)[x]; break; }
+                case RENDERER_MODULE_INDEX_SIZE_2:
+                case RENDERER_MODULE_INDEX_SIZE_8: { indx = ((u16*)indexes)[x]; break; }
+                case RENDERER_MODULE_INDEX_SIZE_4: { indx = ((u32*)indexes)[x]; break; }
+                }
             }
 
-            memcpy((void*)((addr)buffer + (addr)(x * RendererVertexSize)), (void*)((addr)vertexes + (addr)(indx * RendererVertexSize)), RendererVertexSize);
-            UpdateVertexValues((RTLVX2*)((addr)buffer + (addr)(x * RendererVertexSize)));
+            RTLVX* src = (RTLVX*)((addr)vertexes + (addr)(RendererVertexSize * indx));
+            RTLVX* dst = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * x));
+
+            CopyMemory(dst, src, RendererVertexSize);
+            UpdateVertex(dst);
+
+            if (indexes == NULL) { indx++; }
         }
 
         State.Data.Vertexes.Buffer->Unlock();
-
-        State.Data.Vertexes.Count = State.Data.Vertexes.Count + (count + 2);
+        State.Data.Vertexes.Count += count + 2;
     }
 
     // 0x60002460
     // a.k.a. THRASH_drawtrimesh
     DLLAPI void STDCALLAPI DrawTriangleMesh(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
-        u32 a = 0;
-        u32 b = 0;
-        u32 c = 0;
+        State.Data.Counters.Triangles += count;
 
-        State.Data.Counters.Triangles = State.Data.Counters.Triangles + count;
-
+        u32 indxA = 0, indxB = 1, indxC = 2;
         for (u32 x = 0; x < count; x++)
         {
-            void* indxs = (void*)((addr)indexes + (addr)(x * RendererIndexSize * 3));
+            if (indexes != NULL)
+            {
+                switch (RendererIndexSize)
+                {
+                case RENDERER_MODULE_INDEX_SIZE_1:
+                {
+                    indxA = ((u8*)indexes)[x * 3 + 0];
+                    indxB = ((u8*)indexes)[x * 3 + 1];
+                    indxC = ((u8*)indexes)[x * 3 + 2]; break;
+                }
+                case RENDERER_MODULE_INDEX_SIZE_2:
+                case RENDERER_MODULE_INDEX_SIZE_8:
+                {
+                    indxA = ((u16*)indexes)[x * 3 + 0];
+                    indxB = ((u16*)indexes)[x * 3 + 1];
+                    indxB = ((u16*)indexes)[x * 3 + 2]; break;
+                }
+                case RENDERER_MODULE_INDEX_SIZE_4:
+                {
+                    indxA = ((u32*)indexes)[x * 3 + 0];
+                    indxB = ((u32*)indexes)[x * 3 + 1];
+                    indxB = ((u32*)indexes)[x * 3 + 2]; break;
+                }
+                }
+            }
 
-            if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_1)
-            {
-                a = ((u8*)indxs)[0];
-                b = ((u8*)indxs)[1];
-                c = ((u8*)indxs)[2];
-            }
-            else if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_2
-                || RendererIndexSize != RENDERER_MODULE_INDEX_SIZE_4)
-            {
-                a = ((u16*)indxs)[0];
-                b = ((u16*)indxs)[1];
-                c = ((u16*)indxs)[2];
-            }
-            else
-            {
-                a = ((u32*)indxs)[0];
-                b = ((u32*)indxs)[1];
-                c = ((u32*)indxs)[2];
-            }
+            RVX* a = (RVX*)((addr)vertexes + (addr)(RendererVertexSize * indxA));
+            RVX* b = (RVX*)((addr)vertexes + (addr)(RendererVertexSize * indxB));
+            RVX* c = (RVX*)((addr)vertexes + (addr)(RendererVertexSize * indxC));
 
-            DrawTriangle((RVX*)((addr)vertexes + (addr)(a * RendererVertexSize)),
-                (RVX*)((addr)vertexes + (addr)(b * RendererVertexSize)),
-                (RVX*)((addr)vertexes + (addr)(c * RendererVertexSize)));
+            DrawTriangle(a, b, c);
+
+            if (indexes == NULL) { indxA += 3; indxB += 3; indxC += 3; }
         }
     }
 
@@ -772,7 +767,7 @@ namespace RendererModule
     // a.k.a. THRASH_drawtristrip
     DLLAPI void STDCALLAPI DrawTriangleStrip(const u32 count, RVX* vertexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
         const RTLVX* vs = (RTLVX*)vertexes;
 
@@ -790,39 +785,47 @@ namespace RendererModule
     // a.k.a. THRASH_drawtristrip
     DLLAPI void STDCALLAPI DrawTriangleStrips(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        State.Data.Counters.Strips = State.Data.Counters.Strips + 1;
+        if (count == 0) { return; }
 
-        if (AreRenderPacketsComplete(D3DPT_TRIANGLESTRIP, count + 2)) { RenderAllPackets(); }
+        State.Data.Counters.Strips++;
+
+        if (AreRenderPacketsComplete(D3DPT_TRIANGLESTRIP, count + 2)) { RenderScene(); }
 
         State.Data.Packets.Packets[State.Data.Packets.Count].Type = D3DPT_TRIANGLESTRIP;
-        State.Data.Packets.Packets[State.Data.Packets.Count].Count = count;
-        State.Data.Packets.Packets[State.Data.Packets.Count].Size = count + 2;
+        State.Data.Packets.Packets[State.Data.Packets.Count].PrimitiveCount = count;
+        State.Data.Packets.Packets[State.Data.Packets.Count].VertexCount = count + 2;
 
-        State.Data.Packets.Count = State.Data.Packets.Count + 1;
+        State.Data.Packets.Count++;
 
-        RVX* buffer = NULL;
+        BYTE* lock = NULL;
         State.Data.Vertexes.Buffer->Lock(State.Data.Vertexes.Count * RendererVertexSize,
-            RendererVertexSize * (count + 2), (BYTE**)&buffer, D3DLOCK_NOOVERWRITE);
+            RendererVertexSize * (count + 2), &lock, D3DLOCK_NOOVERWRITE);
 
-        for (u32 x = 0; x < (count + 2); x++)
+        u32 indx = 0;
+        for (u32 x = 0; x < count + 2; x++)
         {
-            u32 indx = 0;
-
+            if (indexes != NULL)
             {
-                void* indxs = (void*)((addr)indexes + (addr)(x * RendererIndexSize));
-
-                if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_1) { indx = ((u8*)indxs)[0]; }
-                else if (RendererIndexSize == RENDERER_MODULE_INDEX_SIZE_2 || RendererIndexSize != RENDERER_MODULE_INDEX_SIZE_4) { indx = ((u16*)indxs)[0]; }
-                else { indx = ((u32*)indxs)[0]; }
+                switch (RendererIndexSize)
+                {
+                case RENDERER_MODULE_INDEX_SIZE_1: { indx = ((u8*)indexes)[x]; break; }
+                case RENDERER_MODULE_INDEX_SIZE_2:
+                case RENDERER_MODULE_INDEX_SIZE_8: { indx = ((u16*)indexes)[x]; break; }
+                case RENDERER_MODULE_INDEX_SIZE_4: { indx = ((u32*)indexes)[x]; break; }
+                }
             }
 
-            memcpy((void*)((addr)buffer + (addr)(x * RendererVertexSize)), (void*)((addr)vertexes + (addr)(indx * RendererVertexSize)), RendererVertexSize);
-            UpdateVertexValues((RTLVX2*)((addr)buffer + (addr)(x * RendererVertexSize)));
+            RTLVX* src = (RTLVX*)((addr)vertexes + (addr)(RendererVertexSize * indx));
+            RTLVX* dst = (RTLVX*)((addr)lock + (addr)(RendererVertexSize * x));
+
+            CopyMemory(dst, src, RendererVertexSize);
+            UpdateVertex(dst);
+
+            if (indexes == NULL) { indx++; }
         }
 
         State.Data.Vertexes.Buffer->Unlock();
-
-        State.Data.Vertexes.Count = State.Data.Vertexes.Count + (count + 2);
+        State.Data.Vertexes.Count += count + 2;
     }
 
     // 0x60001300
@@ -845,14 +848,12 @@ namespace RendererModule
     // a.k.a. THRASH_getwindowtexture
     DLLAPI RendererTexture* STDCALLAPI AcquireGameWindowTexture(const u32 indx)
     {
-        if ((MIN_WINDOW_INDEX - 1) < indx && indx < (State.Window.Count + MIN_WINDOW_INDEX))
-        {
-            if (State.Windows[indx].Surface != NULL) {  &State.Windows[indx].Texture; }
-        }
-
-        return NULL;
+        return (indx >= MIN_WINDOW_INDEX
+            || indx < (State.Window.Count + MIN_WINDOW_INDEX)
+            || State.Windows[indx].Texture == NULL)
+            ? NULL : &State.Windows[indx].Details;
     }
-    
+
     // 0x60003060
     // a.k.a. THRASH_idle
     DLLAPI void STDCALLAPI Idle(void) { return; }
@@ -871,15 +872,15 @@ namespace RendererModule
         }
 
         AcquireRendererDeviceCount();
-
         AcquireRendererDeviceFormats();
-
-        InitializeTextureStateStates();
+        InitializeRendererStates();
 
         if (State.Lambdas.Lambdas.Execute != NULL)
         {
-            State.Lambdas.Lambdas.Execute(RENDERER_MODULE_WINDOW_MESSAGE_INITIALIZE_DEVICE, (RENDERERMODULEEXECUTECALLBACK)InitializeRendererDeviceExecute);
-            State.Lambdas.Lambdas.Execute(RENDERER_MODULE_WINDOW_MESSAGE_INITIALIZE_SURFACES, (RENDERERMODULEEXECUTECALLBACK)InitializeRendererDeviceSurfacesExecute);
+            State.Lambdas.Lambdas.Execute(RENDERER_MODULE_WINDOW_MESSAGE_INITIALIZE_DEVICE,
+                (RENDERERMODULEEXECUTECALLBACK)InitializeRendererDeviceExecute);
+            State.Lambdas.Lambdas.Execute(RENDERER_MODULE_WINDOW_MESSAGE_INITIALIZE_SURFACES,
+                (RENDERERMODULEEXECUTECALLBACK)InitializeRendererDeviceSurfacesExecute);
         }
 
         atexit(ReleaseRendererModule);
@@ -891,10 +892,10 @@ namespace RendererModule
 
         for (u32 x = 0; x < MAX_WINDOW_COUNT; x++)
         {
-            State.Windows[x].Surface = NULL;
+            State.Windows[x].Texture = NULL;
             State.Windows[x].Stencil = NULL;
 
-            ZeroMemory(&State.Windows[x].Texture, sizeof(RendererTexture));
+            ZeroMemory(&State.Windows[x].Details, sizeof(RendererTexture));
         }
 
         State.DX.IsInit = TRUE;
@@ -914,8 +915,7 @@ namespace RendererModule
     DLLAPI RendererModuleWindowLock* STDCALLAPI LockGameWindow(void)
     {
         if (State.Window.Surface == NULL || State.Window.Index == 1
-            || State.Window.Index == 3 || MIN_WINDOW_INDEX <= State.Window.Index) // TODO
-        {
+            || State.Window.Index == 3 || MIN_WINDOW_INDEX <= State.Window.Index) {
             return NULL;
         }
 
@@ -927,23 +927,23 @@ namespace RendererModule
 
         IDirect3DSurface8* surface = State.DX.Surfaces.Surfaces[State.Window.Index];
 
-        D3DLOCKED_RECT rect;
-        ZeroMemory(&rect, sizeof(D3DLOCKED_RECT));
+        D3DLOCKED_RECT lock;
+        ZeroMemory(&lock, sizeof(D3DLOCKED_RECT));
 
-        if (surface->LockRect(&rect, NULL, D3DLOCK_NONE) == D3D_OK)
+        if (surface->LockRect(&lock, NULL, D3DLOCK_NONE) == D3D_OK)
         {
             D3DSURFACE_DESC desc;
             ZeroMemory(&desc, sizeof(D3DSURFACE_DESC));
 
             surface->GetDesc(&desc);
 
-            State.Lock.Surface = surface;
-
-            State.Lock.State.Data = rect.pBits;
-            State.Lock.State.Stride = rect.Pitch;
+            State.Lock.State.Data = lock.pBits;
+            State.Lock.State.Stride = lock.Pitch;
             State.Lock.State.Format = AcquireRendererDeviceFormat(desc.Format);
             State.Lock.State.Width = desc.Width;
             State.Lock.State.Height = desc.Height;
+
+            State.Lock.Surface = surface;
 
             State.Lock.IsActive = TRUE;
 
@@ -959,7 +959,7 @@ namespace RendererModule
     {
         FlushGameWindow();
 
-        if (State.Lock.IsActive) { LOGERROR("pageflip called in while locked\n"); }
+        if (State.Lock.IsActive) { LOGERROR("pageflip called while buffer was locked\n"); }
 
         ToggleRenderer();
 
@@ -968,7 +968,7 @@ namespace RendererModule
         State.Data.Counters.Lines = 0;
         State.Data.Counters.Strips = 0;
         State.Data.Counters.Fans = 0;
-        State.Data.Counters.Vertexes = 0;
+        State.Data.Counters.Points = 0;
 
         BeginRendererScene();
     }
@@ -985,9 +985,23 @@ namespace RendererModule
     // NOTE: Never being called by the application.
     DLLAPI u32 STDCALLAPI ReadRectangles(const u32 x, const u32 y, const u32 width, const u32 height, u32* pixels, const u32 stride)
     {
-        // TODO NOT IMPLEMENTED
+        const RendererModuleWindowLock* state = LockGameWindow();
 
-        return RENDERER_MODULE_FAILURE;
+        if (state == NULL) { return RENDERER_MODULE_FAILURE; }
+
+        const u32 multiplier = state->Format == RENDERER_PIXEL_FORMAT_A8R8G8B8
+            ? 4 : (state->Format == RENDERER_PIXEL_FORMAT_R8G8B8 ? 3 : 2);
+
+        const u32 length = stride != 0 ? stride : multiplier * width;
+
+        for (u32 xx = 0; xx < height; xx++)
+        {
+            const addr offset = (xx * state->Stride) + (state->Stride * y) + (multiplier * x);
+
+            CopyMemory(&pixels[xx * length], (void*)((addr)state->Data + (addr)offset), length);
+        }
+
+        return UnlockGameWindow(NULL);
     }
 
     // 0x60003a00
@@ -996,18 +1010,18 @@ namespace RendererModule
     {
         if (!State.DX.IsInit) { return RENDERER_MODULE_FAILURE; }
 
-        HWND window = NULL;
+        HWND hwnd = NULL;
 
         if (State.Lambdas.Lambdas.Execute != NULL)
         {
             if (GetWindowThreadProcessId(State.Window.Parent.HWND, NULL) != GetCurrentThreadId())
             {
-                window = State.Lambdas.Lambdas.AcquireWindow();
+                hwnd = State.Lambdas.Lambdas.AcquireWindow();
 
                 State.Mutexes.Surface = CreateEventA(NULL, FALSE, FALSE, NULL);
 
-                SetForegroundWindow(window);
-                PostMessageA(window, RENDERER_MODULE_WINDOW_MESSAGE_INITIALIZE_SURFACES, 0, 0);
+                SetForegroundWindow(hwnd);
+                PostMessageA(hwnd, RENDERER_MODULE_WINDOW_MESSAGE_INITIALIZE_SURFACES, 0, 0);
 
                 if (WaitForSingleObject(State.Mutexes.Surface, 10000) == WAIT_OBJECT_0)
                 {
@@ -1018,7 +1032,8 @@ namespace RendererModule
             }
         }
 
-        InitializeRendererDeviceSurfacesExecute(0, window, RENDERER_MODULE_WINDOW_MESSAGE_INITIALIZE_DEVICE, 0, 0, NULL);
+        InitializeRendererDeviceSurfacesExecute(0, hwnd,
+            RENDERER_MODULE_WINDOW_MESSAGE_INITIALIZE_DEVICE, 0, 0, 0);
 
         State.DX.IsInit = FALSE;
 
@@ -1115,6 +1130,7 @@ namespace RendererModule
         case RENDERER_MODULE_STATE_SELECT_DEPTH_STATE:
         {
             if (!State.Device.Capabilities.IsDepthAvailable) { return RENDERER_MODULE_FAILURE; }
+
             if (State.DX.Surfaces.Bits == 0) { return RENDERER_MODULE_FAILURE; }
 
             switch ((u32)value)
@@ -1203,8 +1219,6 @@ namespace RendererModule
 
                 break;
             }
-            case RENDERER_MODULE_SHADE_3:
-            default: { return RENDERER_MODULE_FAILURE; }
             case RENDERER_MODULE_SHADE_4:
             {
                 SelectRendererState(D3DRS_SHADEMODE, D3DSHADE_FLAT);
@@ -1214,6 +1228,7 @@ namespace RendererModule
 
                 break;
             }
+            default: { return RENDERER_MODULE_FAILURE; }
             }
 
             result = RENDERER_MODULE_SUCCESS; break;
@@ -1431,7 +1446,7 @@ namespace RendererModule
         case RENDERER_MODULE_STATE_SELECT_DEPTH_BIAS_STATE:
         case RENDERER_MODULE_STATE_SELECT_DEPTH_BIAS_STATE_ALTERNATIVE:
         {
-            SelectRendererState(D3DRS_ZBIAS, ((long)value < 16 ? 16 : (long)value));
+            SelectRendererState(D3DRS_ZBIAS, Clamp<LONG>((LONG)value, 0, 16));
 
             result = RENDERER_MODULE_SUCCESS; break;
         }
@@ -1785,7 +1800,7 @@ namespace RendererModule
                 RendererVertexSize = sizeof(RTLVX);
                 RendererCurrentShader = D3DFVF_TEX1 | D3DFVF_SPECULAR | D3DFVF_DIFFUSE | D3DFVF_XYZRHW;
 
-                State.DX.Device->SetVertexShader(D3DFVF_TEX1 | D3DFVF_SPECULAR | D3DFVF_DIFFUSE | D3DFVF_XYZRHW);
+                State.DX.Device->SetVertexShader(RendererCurrentShader);
 
                 SelectState(RENDERER_MODULE_STATE_SELECT_TEXTURE_COORDINATE_INDEX_STATE, (void*)0);
                 SelectState(MAKETEXTURESTAGEMASK(RENDERER_TEXTURE_STAGE_1) | RENDERER_MODULE_STATE_SELECT_TEXTURE_COORDINATE_INDEX_STATE, (void*)0);
@@ -1797,7 +1812,7 @@ namespace RendererModule
                 RendererVertexSize = sizeof(RTLVX2);
                 RendererCurrentShader = D3DFVF_TEX2 | D3DFVF_SPECULAR | D3DFVF_DIFFUSE | D3DFVF_XYZRHW;
 
-                State.DX.Device->SetVertexShader(D3DFVF_TEX2 | D3DFVF_SPECULAR | D3DFVF_DIFFUSE | D3DFVF_XYZRHW);
+                State.DX.Device->SetVertexShader(RendererCurrentShader);
 
                 SelectState(RENDERER_MODULE_STATE_SELECT_TEXTURE_COORDINATE_INDEX_STATE, (void*)0);
                 SelectState(MAKETEXTURESTAGEMASK(RENDERER_TEXTURE_STAGE_1) | RENDERER_MODULE_STATE_SELECT_TEXTURE_COORDINATE_INDEX_STATE, (void*)1);
@@ -1815,22 +1830,16 @@ namespace RendererModule
             if (State.DX.Device == NULL) { return RENDERER_MODULE_FAILURE; }
             if (State.Settings.IsWindowMode) { return RENDERER_MODULE_FAILURE; }
 
-            const f32 actual = *(f32*)&value;
-
-            f32 modifier = 0.0f;
-
-            if ((actual < 0.0f) == (actual == 0.0f))
-            {
-                modifier = (actual < 4.0f) ? (actual * 257.0f) : 1028.0f;
-            }
+            const f32 modifier = Clamp(*(f32*)&value, 0.0f, 4.0f);
+            const f32 multiplier = modifier < 4.0f ? (modifier * 257.0f) : (modifier * 1028.0f);
 
             D3DGAMMARAMP gamma;
 
-            for (u32 x = 0; x < 256; x++)
+            for (u32 x = 0; x < MAX_TEXTURE_PALETTE_COLOR_COUNT; x++)
             {
-                gamma.red[x] = (u16)Clamp<u32>((u32)(State.DX.State.Gamma.red[x] * modifier + 0.5f), U16_MIN, U16_MAX);
-                gamma.green[x] = (u16)Clamp<u32>((u32)(State.DX.State.Gamma.green[x] * modifier + 0.5f), U16_MIN, U16_MAX);
-                gamma.blue[x] = (u16)Clamp<u32>((u32)(State.DX.State.Gamma.blue[x] * modifier + 0.5f), U16_MIN, U16_MAX);
+                gamma.red[x] = (u16)Clamp<u32>((u32)(State.DX.State.Gamma.red[x] * multiplier + 0.5f), U16_MIN, U16_MAX);
+                gamma.green[x] = (u16)Clamp<u32>((u32)(State.DX.State.Gamma.green[x] * multiplier + 0.5f), U16_MIN, U16_MAX);
+                gamma.blue[x] = (u16)Clamp<u32>((u32)(State.DX.State.Gamma.blue[x] * multiplier + 0.5f), U16_MIN, U16_MAX);
             }
 
             State.DX.Device->SetGammaRamp(0, &gamma);
@@ -2156,7 +2165,7 @@ namespace RendererModule
         {
             if (value == NULL) { return RENDERER_MODULE_FAILURE; }
 
-            memcpy(value, &State.Device.Capabilities, sizeof(RendererModuleDeviceCapabilities8));
+            CopyMemory(value, &State.Device.Capabilities, sizeof(RendererModuleDeviceCapabilities8));
 
             return (addr)value;
         }
@@ -2232,7 +2241,6 @@ namespace RendererModule
             const RendererModulePacket* packet = (RendererModulePacket*)value;
 
             u32 count = 0;
-
             switch (packet->Type)
             {
             case RendererModulePrimitiveTypePointList: { count = packet->VertexCount; break; }
@@ -2251,13 +2259,13 @@ namespace RendererModule
             if (packet->Indexes == NULL || packet->IndexCount == 0)
             {
                 result = State.DX.Device->DrawPrimitiveUP((D3DPRIMITIVETYPE)packet->Type,
-                    count, packet->Vertexes, RendererVertexStride) == D3D_OK;
+                    count, packet->Vertexes, VertexStreamStride) == D3D_OK;
             }
             else
             {
                 result = State.DX.Device->DrawIndexedPrimitiveUP((D3DPRIMITIVETYPE)packet->Type,
                     0, packet->IndexCount + 1, count, packet->Indexes, D3DFMT_INDEX16,
-                    packet->Vertexes, RendererVertexStride) == D3D_OK;
+                    packet->Vertexes, VertexStreamStride) == D3D_OK;
             }
 
             State.DX.Device->SetVertexShader(RendererCurrentShader);
@@ -2293,25 +2301,26 @@ namespace RendererModule
         {
             if (!State.Device.Capabilities.IsAnisotropyAvailable) { return RENDERER_MODULE_FAILURE; }
 
-            SelectRendererTextureStage(stage, D3DTSS_MAXANISOTROPY, Min(State.Device.Capabilities.MaxAnisotropy, (u32)value));
+            SelectRendererTextureStage(stage, D3DTSS_MAXANISOTROPY,
+                Min(State.Device.Capabilities.MaxAnisotropy, (u32)value));
 
             result = RENDERER_MODULE_SUCCESS; break;
         }
-        case RENDERER_MODULE_STATE_SELECT_RENDERER_ACTIVE_LAMBDA_DX8:
+        case RENDERER_MODULE_STATE_SELECT_TOGGLE_RENDERER_LAMBDA_DX8:
         {
-            if (value != NULL) { State.Lambdas.RendererActiveLambda = (RENDERERACTIVELAMBDA)value; }
+            if (value != NULL) { State.Lambdas.ToggleRenderer = (RENDERERMODULETOGGLERENDERERLAMBDA)value; }
 
             result = RENDERER_MODULE_SUCCESS; break;
         }
-        case RENDERER_MODULE_STATE_SELECT_RENDERER_INACTIVE_LAMBDA_DX8:
+        case RENDERER_MODULE_STATE_SELECT_TOGGLE_RENDERER_WAIT_LAMBDA_DX8:
         {
-            if (value != NULL) { State.Lambdas.RendererInactiveLambda = (RENDERERINACTIVELAMBDA)value; }
+            if (value != NULL) { State.Lambdas.ToggleRendererWait = (RENDERERMODULETOGGLERENDERERWAITLAMBDA)value; }
 
             result = RENDERER_MODULE_SUCCESS; break;
         }
-        case RENDERER_MODULE_STATE_SELECT_RENDERER_INACTIVE_LAMBDA_VALUE_DX8:
+        case RENDERER_MODULE_STATE_SELECT_TOGGLE_RENDERER_WAIT_LAMBDA_VALUE_DX8:
         {
-            if (value != NULL) { State.Lambdas.RendererInactiveLambdaValue = value; }
+            if (value != NULL) { State.Lambdas.ToggleRendererWaitContext = value; }
 
             result = RENDERER_MODULE_SUCCESS; break;
         }
@@ -2391,8 +2400,8 @@ namespace RendererModule
         {
             switch ((u32)value)
             {
-            case RENDERER_MODULE_STENCIL_ACTIVE: { State.Settings.IsStencil = TRUE; break; }
-            case RENDERER_MODULE_STENCIL_UNKNOWN: { State.Settings.IsStencil = FALSE; break; }
+            case RENDERER_MODULE_STENCIL_ACTIVE: { State.Window.IsStencil = TRUE; break; }
+            case RENDERER_MODULE_STENCIL_UNKNOWN: { State.Window.IsStencil = FALSE; break; }
             default: { return RENDERER_MODULE_FAILURE; }
             }
 
@@ -2404,12 +2413,18 @@ namespace RendererModule
 
             State.DX.Device->SetRenderState(D3DRS_CLIPPING, (DWORD)value);
 
+            SelectBasicRendererState(state, value);
+
             result = RENDERER_MODULE_SUCCESS; break;
         }
-        default: { return SelectBasicRendererState(actual, value); }
         }
 
-        SelectRendererStateValue(actual, value);
+        if (result != RENDERER_MODULE_SUCCESS)
+        {
+            if (SelectBasicRendererState(state, value) == RENDERER_MODULE_FAILURE) { return RENDERER_MODULE_FAILURE; }
+
+            result = RENDERER_MODULE_SUCCESS;
+        }
 
         return result;
     }
@@ -2418,7 +2433,8 @@ namespace RendererModule
     // a.k.a. THRASH_settexture
     DLLAPI u32 STDCALLAPI SelectTexture(RendererTexture* tex)
     {
-        RendererTexture* current = (RendererTexture*)AcquireState(RENDERER_MODULE_STATE_SELECT_TEXTURE);
+        RendererTexture* current =
+            (RendererTexture*)AcquireState(RENDERER_MODULE_STATE_SELECT_TEXTURE);
 
         BeginRendererScene();
         RenderPackets();
@@ -2469,13 +2485,12 @@ namespace RendererModule
     // a.k.a. THRASH_setvideomode
     DLLAPI u32 STDCALLAPI SelectVideoMode(const s32 mode, const u32 pending, const u32 depth)
     {
-        s32 actual = (s32)mode;
+        s32 actual = mode;
 
         if (actual < 0 || ModuleDescriptor.Capabilities.Count <= actual
-            || !ModuleDescriptor.Capabilities.Capabilities[actual].IsActive)
-        {
-            actual = 1; // TODO
-        }
+            || !ModuleDescriptor.Capabilities.Capabilities[actual].IsActive) {
+            actual = 1;
+        } // TODO
 
         if (depth == 1) { State.DX.Surfaces.Bits = GRAPHICS_BITS_PER_PIXEL_16; } // TODO
         else if (depth == 2) { State.DX.Surfaces.Bits = GRAPHICS_BITS_PER_PIXEL_32; } // TODO
@@ -2493,14 +2508,16 @@ namespace RendererModule
                 State.Mutexes.Device = CreateEventA(NULL, FALSE, FALSE, NULL);
 
                 SetForegroundWindow(State.Window.HWND);
-                PostMessageA(State.Window.HWND, RENDERER_MODULE_WINDOW_MESSAGE_INITIALIZE_DEVICE, actual, pending);
+                PostMessageA(State.Window.HWND,
+                    RENDERER_MODULE_WINDOW_MESSAGE_INITIALIZE_DEVICE, actual, pending);
 
                 result = WaitForSingleObject(State.Mutexes.Device, 10000) == WAIT_OBJECT_0;
             }
         }
         else
         {
-            InitializeRendererDeviceExecute(0, State.Window.HWND, RENDERER_MODULE_WINDOW_MESSAGE_INITIALIZE_DEVICE, actual, pending, NULL);
+            InitializeRendererDeviceExecute(0, State.Window.HWND,
+                RENDERER_MODULE_WINDOW_MESSAGE_INITIALIZE_DEVICE, actual, pending, NULL);
         }
 
         BeginRendererScene();
@@ -2509,15 +2526,14 @@ namespace RendererModule
         SelectBasicRendererState(RENDERER_MODULE_STATE_62, (void*)(DAT_6001eee0 + 1));
 
         InitializeRendererState();
-
         SelectGameWindow(2); // TODO
 
         {
-            RendererModuleWindowLock* lock = LockGameWindow();
+            const RendererModuleWindowLock* lock = LockGameWindow();
 
             UnlockGameWindow(NULL);
 
-            SelectRendererStateValue(RENDERER_MODULE_STATE_SELECT_WINDOW_LOCK_STATE, lock);
+            SelectRendererStateValue(RENDERER_MODULE_STATE_SELECT_WINDOW_LOCK_STATE, (void*)lock);
         }
 
         return result;
@@ -2557,7 +2573,7 @@ namespace RendererModule
 
     // 0x600077c0
     // a.k.a. THRASH_talloc
-    DLLAPI RendererTexture* STDCALLAPI AllocateTexture(const u32 width, const u32 height, const u32 format, const u32 palette, const u32 state)
+    DLLAPI RendererTexture* STDCALLAPI AllocateTexture(const u32 width, const u32 height, const u32 format, const u32 options, const u32 state)
     {
         if (width == 0 || height == 0
             || State.Textures.Formats[format] == D3DFMT_UNKNOWN || State.Textures.Illegal) { return NULL; }
@@ -2579,7 +2595,7 @@ namespace RendererModule
         tex->Texture = NULL;
 
         tex->Is16Bit = tex->PixelFormat == RENDERER_PIXEL_FORMAT_R5G5B5 || tex->PixelFormat == RENDERER_PIXEL_FORMAT_R4G4B4;
-        tex->PaletteMode = palette;
+        tex->Options = options;
         tex->MemoryType = RENDERER_MODULE_TEXTURE_LOCATION_SYSTEM_MEMORY;
         tex->Palette = INVALID_TEXTURE_PALETTE_VALUE;
         tex->Colors = 0;
@@ -2600,7 +2616,7 @@ namespace RendererModule
         tex->Previous = State.Textures.Current;
         State.Textures.Current = tex;
 
-        if (palette == RENDERER_MODULE_PALETTE_ACQUIRE) { tex->Palette = AcquireTexturePalette(); }
+        if (options == RENDERER_TEXTURE_OPTIONS_PALETTE) { tex->Palette = AcquireTexturePalette(); }
 
         return tex;
     }
@@ -2711,14 +2727,9 @@ namespace RendererModule
         {
             if (State.Lock.Surface->UnlockRect() != D3D_OK) { return RENDERER_MODULE_FAILURE; }
 
+            ZeroMemory(&State.Lock.State, sizeof(RendererModuleWindowLock));
+
             State.Lock.Surface = NULL;
-
-            State.Lock.State.Data = NULL;
-            State.Lock.State.Stride = 0;
-            State.Lock.State.Format = RENDERER_PIXEL_FORMAT_NONE;
-            State.Lock.State.Width = 0;
-            State.Lock.State.Height = 0;
-
             State.Lock.IsActive = FALSE;
 
             if (State.Lambdas.Lambdas.LockWindow != NULL) { State.Lambdas.Lambdas.LockWindow(FALSE); }
@@ -2739,11 +2750,11 @@ namespace RendererModule
 
         SelectRendererStateValue(RENDERER_MODULE_STATE_SELECT_GAME_WINDOW_INDEX, (void*)indx);
 
-        State.Settings.IsWindow = FALSE;
+        State.Window.IsWindow = FALSE;
 
         if (indx == 3 || indx == 5) // TODO
         {
-            State.Settings.IsWindow = TRUE;
+            State.Window.IsWindow = TRUE;
 
             return RENDERER_MODULE_SUCCESS;
         }
@@ -2751,71 +2762,50 @@ namespace RendererModule
         if (indx == 1) { return RENDERER_MODULE_FAILURE; } // TODO
 
         IDirect3DSurface8* surface = NULL;
-        IDirect3DSurface8* depth = NULL;
+        IDirect3DSurface8* stencil = NULL;
 
         if (indx < 1) // TODO
         {
-            if (indx < MIN_WINDOW_INDEX)
+            if (indx < MIN_WINDOW_INDEX) // TODO
             {
-                State.Settings.IsWindow = FALSE;
+                State.Window.IsWindow = FALSE;
 
                 return RENDERER_MODULE_FAILURE;
             }
+
+            if (State.Window.Count + MIN_WINDOW_INDEX <= indx) // TODO
+            {
+                State.Window.IsWindow = FALSE;
+
+                return RENDERER_MODULE_FAILURE;
+            }
+
+            State.Windows[indx].Texture->GetSurfaceLevel(0, &surface);
+
+            stencil = State.Windows[indx].Stencil;
         }
-        else if (indx < MIN_WINDOW_INDEX)
+        else if (indx < MIN_WINDOW_INDEX) // TODO
         {
             surface = State.DX.Surfaces.Surfaces[indx];
-            depth = State.DX.Surfaces.Surfaces[3];
-
-            if (surface == NULL) { return RENDERER_MODULE_FAILURE; }
-
-            if (State.Settings.IsStencil) { depth = State.Window.Stencil; }
-
-            SelectObjectReferenceCount(State.Window.Surface, 2);
-
-            if (State.Window.Stencil != NULL) { SelectObjectReferenceCount(State.Window.Stencil, 2); }
-
-            if (State.DX.Device->SetRenderTarget(surface, depth) != D3D_OK) { return RENDERER_MODULE_FAILURE; }
-
-            State.Window.Index = indx;
-
-            State.Window.Surface = surface;
-            State.Window.Stencil = depth;
-
-            SelectObjectReferenceCount(surface, 1);
-
-            if (State.Window.Stencil != NULL) { SelectObjectReferenceCount(State.Window.Stencil, 1); }
-
-            return RENDERER_MODULE_SUCCESS;
+            stencil = State.DX.Surfaces.Surfaces[3]; // TODO
         }
-
-        if ((State.Window.Count + MIN_WINDOW_INDEX) <= indx)
-        {
-            State.Settings.IsWindow = FALSE;
-
-            return RENDERER_MODULE_FAILURE;
-        }
-
-        State.Windows[indx].Surface->GetSurfaceLevel(0, &surface);
-
-        depth = State.Windows[indx].Stencil;
 
         if (surface == NULL) { return RENDERER_MODULE_FAILURE; }
 
-        if (State.Settings.IsStencil) { depth = State.Window.Stencil; }
+        if (State.Window.IsStencil) { stencil = State.Window.Stencil; }
 
         SelectObjectReferenceCount(State.Window.Surface, 2);
 
         if (State.Window.Stencil != NULL) { SelectObjectReferenceCount(State.Window.Stencil, 2); }
 
-        if (State.DX.Device->SetRenderTarget(surface, depth) != D3D_OK) { return RENDERER_MODULE_FAILURE; }
+        if (State.DX.Device->SetRenderTarget(surface, stencil) != D3D_OK) { return RENDERER_MODULE_FAILURE; }
 
         State.Window.Index = indx;
 
         State.Window.Surface = surface;
-        State.Window.Stencil = depth;
+        State.Window.Stencil = stencil;
 
-        SelectObjectReferenceCount(surface, 1);
+        SelectObjectReferenceCount(State.Window.Surface, 1);
 
         if (State.Window.Stencil != NULL) { SelectObjectReferenceCount(State.Window.Stencil, 1); }
 
@@ -2834,7 +2824,7 @@ namespace RendererModule
     // NOTE: Never being called by the application.
     DLLAPI u32 STDCALLAPI WriteRectangles(const u32 x, const u32 y, const u32 width, const u32 height, const u32* pixels, const u32 stride)
     {
-        RendererModuleWindowLock* state = LockGameWindow();
+        const RendererModuleWindowLock* state = LockGameWindow();
 
         if (state == NULL) { return RENDERER_MODULE_FAILURE; }
 

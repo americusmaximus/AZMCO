@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 - 2026 Americus Maximus
+Copyright (c) 2023 - 2026 Americus Maximus
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -29,6 +29,10 @@ using namespace RendererModule;
 
 namespace RendererModuleValues
 {
+    u32 RendererShadeMode = RENDERER_MODULE_SHADE_GOURAUD;
+    u32 RendererClearColor = GRAPCHICS_COLOR_WHITE;
+    BOOL RendererToggleState = TRUE;
+
     BOOL IsRendererInit = TRUE;
     u32 RendererVertexSize = sizeof(RTLVX);
     u32 RendererCurrentShader = D3DFVF_TEX1 | D3DFVF_SPECULAR | D3DFVF_DIFFUSE | D3DFVF_XYZRHW;
@@ -40,25 +44,22 @@ namespace RendererModuleValues
     f32 RendererMaxVertexDepth = DEFAULT_VERTEX_MAX_DEPTH;
     D3DCMPFUNC RendererDepthFunction = D3DCMP_LESSEQUAL;
     D3DCMPFUNC RendererAlphaFunction = D3DCMP_GREATER;
-    u32 RendererVertexStride = sizeof(RTLVX);
     u32 VertexStreamStride = sizeof(RTLVX);
     u32 MaxRendererSimultaneousTextures = MIN_SIMULTANEOUS_TEXTURE_COUNT;
     u32 RendererVersion = RENDERER_MODULE_VERSION_115;
 
     u32 RendererIndexSize = RENDERER_MODULE_INDEX_SIZE_4;
 
-    u32 RendererShadeMode = RENDERER_MODULE_SHADE_GOURAUD;
-    u32 RendererClearColor = GRAPCHICS_COLOR_WHITE;
-    BOOL RendererToggleState = TRUE;
-
     u8 RendererFogAlphas[MAX_OUTPUT_FOG_ALPHA_COUNT];
 
     RendererModuleDescriptor ModuleDescriptor;
     RendererModuleDescriptorDeviceCapabilities ModuleDescriptorDeviceCapabilities[MAX_DEVICE_CAPABILITIES_COUNT];
 
-    s32 RendererTextureFormatStates[MAX_USABLE_TEXTURE_FORMAT_COUNT] =
+    s32 RendererTextureFormatStates[MAX_TEXTURE_FORMAT_COUNT];
+
+    s32 UnknownArray06[MAX_ACTIVE_UNKNOWN_COUNT] =
     {
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        0, 0, 0, 0, 4, 0, 0, 0, 0, 0
     }; // TODO
 
     RendererStateRange ActiveRendererStates[RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT] =
@@ -66,20 +67,13 @@ namespace RendererModuleValues
         { 0, 74 }, { 100, 110 }, { 200, 215 }, { 300, 315 }, { 400, 415 }, { 700, 715 }
     };
 
-    s32 UnknownArray06[MAX_ACTIVE_UNKNOWN_COUNT] =
-    {
-        0, 0, 0, 0, 4, 0, 0, 0, 0, 0
-    }; // TODO
+    u32 TexturePaletteIndexes[MAX_TEXTURE_PALETTE_INDEX_COUNT];
+    u32 TexturePaletteValues[MAX_TEXTURE_PALETTE_INDEX_COUNT];
 
-    BOOL IsRendererToggleLambdaActive = TRUE;
-
-    u32 PixelFormatSizes[MAX_USABLE_TEXTURE_FORMAT_INDEX_COUNT] =
+    u32 PixelFormatSizes[MAX_TEXTURE_FORMAT_COUNT] =
     {
         0, 1, 1, 2, 2, 3, 4, 2, 1, 2, 2, 2, 8, 16, 16, 0, 0, 0, 0, 2, 3, 0, 0, 2, 4, 2, 4, 2, 4, 4, 0, 0, 0, 0
     }; // Size in Bytes
 
     BOOL IsTexturePaletteInactive = TRUE;
-
-    u32 TexturePaletteIndexes[MAX_TEXTURE_PALETTE_INDEX_COUNT];
-    u32 TexturePaletteValues[MAX_TEXTURE_PALETTE_INDEX_COUNT];
 }
