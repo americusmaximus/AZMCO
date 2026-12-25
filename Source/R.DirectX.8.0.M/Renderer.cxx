@@ -817,7 +817,7 @@ namespace RendererModule
 
         if (State.Data.Vertexes.Buffer != NULL)
         {
-            while (State.Data.Vertexes.Buffer->Release() != D3D_OK) {}
+            while (State.Data.Vertexes.Buffer->Release() != D3D_OK) { }
 
             State.Data.Vertexes.Buffer = NULL;
         }
