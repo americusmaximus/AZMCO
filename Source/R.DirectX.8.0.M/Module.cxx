@@ -1305,10 +1305,6 @@ namespace RendererModule
 
             result = RENDERER_MODULE_SUCCESS; break;
         }
-        case RENDERER_MODULE_STATE_SELECT_CHROMATIC_COLOR:
-        case RENDERER_MODULE_STATE_SELECT_LINE_WIDTH:
-        case RENDERER_MODULE_STATE_SELECT_FLAT_FANS_STATE:
-        case RENDERER_MODULE_STATE_SELECT_TOGGLE_STATE: { result = RENDERER_MODULE_SUCCESS; break; }
         case RENDERER_MODULE_STATE_SELECT_TEXTURE_ADDRESS_STATE:
         {
             switch ((u32)value)
@@ -2301,6 +2297,14 @@ namespace RendererModule
 
             SelectRendererTextureStage(stage, D3DTSS_MAXANISOTROPY,
                 Min(State.Device.Capabilities.MaxAnisotropy, (u32)value));
+
+            result = RENDERER_MODULE_SUCCESS; break;
+        }
+        case RENDERER_MODULE_STATE_SELECT_VERTEX_STREAM_STRIDE_DX8:
+        {
+            if ((u32)value == 0) { return RENDERER_MODULE_FAILURE; }
+
+            VertexStreamStride = (u32)value;
 
             result = RENDERER_MODULE_SUCCESS; break;
         }
