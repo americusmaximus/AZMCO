@@ -1247,10 +1247,6 @@ namespace RendererModule
 
             result = RENDERER_MODULE_SUCCESS; break;
         }
-        case RENDERER_MODULE_STATE_SELECT_CHROMATIC_COLOR:
-        case RENDERER_MODULE_STATE_SELECT_LINE_WIDTH:
-        case RENDERER_MODULE_STATE_SELECT_FLAT_FANS_STATE:
-        case RENDERER_MODULE_STATE_SELECT_TOGGLE_STATE: { result = RENDERER_MODULE_SUCCESS; break; }
         case RENDERER_MODULE_STATE_SELECT_TEXTURE_ADDRESS_STATE:
         {
             switch ((u32)value)
@@ -2210,9 +2206,7 @@ namespace RendererModule
                     packet->Vertexes, sizeof(RTLVX)) == D3D_OK;
             }
 
-            if (result == RENDERER_MODULE_FAILURE) { return RENDERER_MODULE_FAILURE; }
-
-            break;
+            return result == D3D_OK ? RENDERER_MODULE_SUCCESS : RENDERER_MODULE_FAILURE;
         }
         case RENDERER_MODULE_STATE_SELECT_TEXTURE_COORDINATE_INDEX_STATE_DX8:
         {

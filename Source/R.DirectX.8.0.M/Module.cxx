@@ -2270,9 +2270,7 @@ namespace RendererModule
 
             State.DX.Device->SetVertexShader(RendererCurrentShader);
 
-            if (result == RENDERER_MODULE_FAILURE) { return RENDERER_MODULE_FAILURE; }
-
-            break;
+            return result == D3D_OK ? RENDERER_MODULE_SUCCESS : RENDERER_MODULE_FAILURE;
         }
         case RENDERER_MODULE_STATE_SELECT_TEXTURE_COORDINATE_INDEX_STATE_DX8:
         {
