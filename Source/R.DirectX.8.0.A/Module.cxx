@@ -2639,7 +2639,7 @@ namespace RendererModule
     {
         if (State.Lock.IsActive) { UnlockGameWindow(NULL); }
 
-        if (tex == NULL || pixels == NULL) { return NULL; }
+        if (tex == NULL) { return NULL; }
 
         return UpdateRendererTexture(tex, pixels, palette) ? tex : NULL;
 
@@ -2651,12 +2651,7 @@ namespace RendererModule
     {
         if (State.Lock.IsActive) { UnlockGameWindow(NULL); }
 
-        if (tex != NULL && pixels == NULL)
-        {
-            return tex; // TODO NOT IMPLEMENTED
-        }
-
-        return NULL;
+        return tex; // TODO NOT IMPLEMENTED
     }
     
     // 0x600016f0
