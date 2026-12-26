@@ -742,13 +742,13 @@ namespace RendererModule
                 {
                     indxA = ((u16*)indexes)[x * 3 + 0];
                     indxB = ((u16*)indexes)[x * 3 + 1];
-                    indxB = ((u16*)indexes)[x * 3 + 2]; break;
+                    indxC = ((u16*)indexes)[x * 3 + 2]; break;
                 }
                 case RENDERER_MODULE_INDEX_SIZE_4:
                 {
                     indxA = ((u32*)indexes)[x * 3 + 0];
                     indxB = ((u32*)indexes)[x * 3 + 1];
-                    indxB = ((u32*)indexes)[x * 3 + 2]; break;
+                    indxC = ((u32*)indexes)[x * 3 + 2]; break;
                 }
                 }
             }
