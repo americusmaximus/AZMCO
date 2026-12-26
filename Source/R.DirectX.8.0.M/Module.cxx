@@ -110,7 +110,6 @@ namespace RendererModule
 
     // 0x60001630
     // a.k.a. THRASH_createwindow
-    // NOTE: Never being called by the application.
     DLLAPI u32 STDCALLAPI CreateGameWindow(const u32 width, const u32 height, const u32 format, const u32 options)
     {
         if (State.DX.Device == NULL) { return RENDERER_MODULE_FAILURE; }
@@ -174,7 +173,6 @@ namespace RendererModule
 
     // 0x60001840
     // a.k.a. THRASH_destroywindow
-    // NOTE: Never being called by the application.
     DLLAPI u32 STDCALLAPI DestroyGameWindow(const u32 indx)
     {
         if (State.DX.Device == NULL) { return RENDERER_MODULE_FAILURE; }
@@ -297,6 +295,8 @@ namespace RendererModule
     // a.k.a. THRASH_drawlinestrip
     DLLAPI void STDCALLAPI DrawLineStrip(const u32 count, RVX* vertexes)
     {
+        if (count == 0) { return; }
+
         const RTLVX* points = (RTLVX*)vertexes;
 
         for (u32 x = 0; x < count; x++) { DrawLine((RVX*)&points[x + 0], (RVX*)&points[x + 1]); }
@@ -2586,6 +2586,7 @@ namespace RendererModule
 
         if (tex == NULL) { return NULL; }
 
+        tex->Handle = 0;
         tex->Width = width;
         tex->Height = height;
 
@@ -2599,7 +2600,53 @@ namespace RendererModule
         tex->Texture = NULL;
 
         tex->Is16Bit = tex->PixelFormat == RENDERER_PIXEL_FORMAT_R5G5B5 || tex->PixelFormat == RENDERER_PIXEL_FORMAT_R4G4B4;
+
+#ifdef SUPPORT_PALETTE_TEXTURES
+        if (options != RENDERER_TEXTURE_OPTIONS_NONE)
+        {
+            tex->IsPalette = TRUE;
+            tex->PixelCount = tex->Width * tex->Height;
+            tex->TextureFormat = State.Textures.Formats[RENDERER_PIXEL_FORMAT_A8R8G8B8];
+
+            for (u32 x = 1; x < tex->MipMapCount; x++)
+            {
+                tex->PixelCount += (tex->Width * tex->Height) >> x;
+            }
+
+            tex->PalettePixels = (u8*)malloc(tex->PixelCount);
+            if (tex->PalettePixels == NULL)
+            {
+                DisposeRendererTexture(tex);
+                return NULL;
+            }
+
+            ZeroMemory(tex->PalettePixels, tex->PixelCount);
+
+            tex->Pixels = (u32*)malloc(tex->PixelCount * sizeof(u32));
+
+            if (tex->Pixels == NULL)
+            {
+                DisposeRendererTexture(tex);
+                return NULL;
+            }
+
+            ZeroMemory(tex->Pixels, tex->PixelCount * sizeof(u32));
+
+            tex->Options = RENDERER_TEXTURE_OPTIONS_NONE;
+        }
+        else
+        {
+            tex->IsPalette = FALSE;
+            tex->Pixels = NULL;
+            tex->PixelCount = 0;
+            tex->PalettePixels = NULL;
+        }
+
+        ZeroMemory(tex->PaletteEntries, MAX_TEXTURE_PALETTE_COLOR_COUNT * sizeof(PALETTEENTRY));
+#else
         tex->Options = options;
+#endif
+
         tex->MemoryType = RENDERER_MODULE_TEXTURE_LOCATION_SYSTEM_MEMORY;
         tex->Palette = INVALID_TEXTURE_PALETTE_VALUE;
         tex->Colors = 0;
@@ -2641,7 +2688,7 @@ namespace RendererModule
                     State.Textures.Current = current->Previous;
                 }
 
-                if (tex->Texture != NULL) { while (tex->Texture->Release() != 0) { } }
+                if (tex->Texture != NULL) { while (tex->Texture->Release()) { } }
 
                 if (tex->Palette != INVALID_TEXTURE_PALETTE_VALUE)
                 {
@@ -2691,20 +2738,18 @@ namespace RendererModule
     {
         if (State.Lock.IsActive) { UnlockGameWindow(NULL); }
 
-        if (tex != NULL || pixels != NULL) { return NULL; }
+        if (tex == NULL) { return NULL; }
 
         return UpdateRendererTexture(tex, pixels, palette) ? tex : NULL;
     }
 
     // 0x60007a20
     // a.k.a. THRASH_tupdaterect
-    DLLAPI RendererTexture* STDCALLAPI UpdateTextureRectangle(RendererTexture* tex, const u32* pixels, const u32* palette, const s32 x, const s32 y, const s32 width, const s32 height, const s32 size, const s32 level)
+    DLLAPI RendererTexture* STDCALLAPI UpdateTextureRectangle(RendererTexture* tex, const u32* pixels, const u32* palette, const s32 x, const s32 y, const s32 width, const s32 height, const s32 stride, const s32 level)
     {
         if (State.Lock.IsActive) { UnlockGameWindow(NULL); }
 
-        if (tex != NULL || pixels != NULL) { return NULL; }
-
-        return UpdateRendererTextureRectangle(tex, pixels, palette, x, y, width, height, size, level) ? tex : NULL;
+        return tex; // TODO NOT IMPLEMENTED
     }
     
     // 0x600015c0

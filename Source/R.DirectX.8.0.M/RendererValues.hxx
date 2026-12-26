@@ -22,7 +22,6 @@ SOFTWARE.
 
 #pragma once
 
-// #include "Images.hxx" // TODO
 #include "Renderer.hxx"
 
 namespace RendererModuleValues

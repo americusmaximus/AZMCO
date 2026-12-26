@@ -24,6 +24,7 @@ SOFTWARE.
 
 #define DIRECT3D_VERSION        0x800
 #include <d3d8.h>
+#include <d3dx8tex.h>
 
 #define D3DLOCK_NONE            0
 #define D3DUSAGE_NONE           0

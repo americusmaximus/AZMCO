@@ -130,7 +130,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <PrecompiledHeaderOutputFile />
-      <DisableSpecificWarnings>4018;4229;4996;6031;6335;6385;6386;6387;</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4018;4229;4996;5298;6031;6335;6385;6386;6387;</DisableSpecificWarnings>
       <OmitFramePointers>true</OmitFramePointers>
       <BufferSecurityCheck>false</BufferSecurityCheck>
       <ExceptionHandling>false</ExceptionHandling>
@@ -140,8 +140,9 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ModuleDefinitionFile>Renderer.Module.Watcom.def</ModuleDefinitionFile>
-      <AdditionalDependencies>%(AdditionalDependencies);dxguid.lib;d3d8.lib</AdditionalDependencies>
+      <AdditionalDependencies>%(AdditionalDependencies);dxguid.lib;d3d8.lib;d3dx8.lib;</AdditionalDependencies>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+      <IgnoreSpecificDefaultLibraries>libci.lib</IgnoreSpecificDefaultLibraries>
     </Link>
     <PostBuildEvent>
       <Command>$(SolutionDir)Bin\x86\$(Configuration)\watcom.x86.exe $(SolutionDir)Bin\x86\$(Configuration)\$(ProjectName).x86.dll</Command>
@@ -159,7 +160,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <PrecompiledHeaderOutputFile />
-      <DisableSpecificWarnings>4018;4229;4996;6031;6335;6385;6386;6387;</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4018;4229;4996;5298;6031;6335;6385;6386;6387;</DisableSpecificWarnings>
       <OmitFramePointers>true</OmitFramePointers>
       <BufferSecurityCheck>false</BufferSecurityCheck>
       <ExceptionHandling>false</ExceptionHandling>
@@ -171,8 +172,9 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ModuleDefinitionFile>Renderer.Module.Watcom.def</ModuleDefinitionFile>
-      <AdditionalDependencies>%(AdditionalDependencies);dxguid.lib;d3d8.lib</AdditionalDependencies>
+      <AdditionalDependencies>%(AdditionalDependencies);dxguid.lib;d3d8.lib;d3dx8.lib;</AdditionalDependencies>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+      <IgnoreSpecificDefaultLibraries>libci.lib</IgnoreSpecificDefaultLibraries>
     </Link>
     <PostBuildEvent>
       <Command>$(SolutionDir)Bin\x86\$(Configuration)\watcom.x86.exe $(SolutionDir)Bin\x86\$(Configuration)\$(ProjectName).x86.dll</Command>
@@ -190,7 +192,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <PrecompiledHeaderOutputFile />
-      <DisableSpecificWarnings>4018;4229;4996;6031;6335;6385;6386;6387;</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4018;4229;4996;5298;6031;6335;6385;6386;6387;</DisableSpecificWarnings>
       <OmitFramePointers>true</OmitFramePointers>
       <BufferSecurityCheck>false</BufferSecurityCheck>
       <ExceptionHandling>false</ExceptionHandling>
@@ -200,8 +202,9 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ModuleDefinitionFile>Renderer.Module.MSVC.def</ModuleDefinitionFile>
-      <AdditionalDependencies>%(AdditionalDependencies);dxguid.lib;d3d8.lib</AdditionalDependencies>
+      <AdditionalDependencies>%(AdditionalDependencies);dxguid.lib;d3d8.lib;d3dx8.lib;</AdditionalDependencies>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+      <IgnoreSpecificDefaultLibraries>libci.lib</IgnoreSpecificDefaultLibraries>
     </Link>
     <PostBuildEvent>
       <Command>$(SolutionDir)Bin\x64\$(Configuration)\watcom.x64.exe $(SolutionDir)Bin\x64\$(Configuration)\$(ProjectName).x64.dll</Command>
@@ -218,7 +221,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>
       </PrecompiledHeaderFile>
-      <DisableSpecificWarnings>4018;4229;4996;6031;6335;6385;6386;6387;</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4018;4229;4996;5298;6031;6335;6385;6386;6387;</DisableSpecificWarnings>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <ExceptionHandling>false</ExceptionHandling>
@@ -230,8 +233,9 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ModuleDefinitionFile>Renderer.Module.MSVC.def</ModuleDefinitionFile>
-      <AdditionalDependencies>%(AdditionalDependencies);dxguid.lib;d3d8.lib</AdditionalDependencies>
+      <AdditionalDependencies>%(AdditionalDependencies);dxguid.lib;d3d8.lib;d3dx8.lib;</AdditionalDependencies>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+      <IgnoreSpecificDefaultLibraries>libci.lib</IgnoreSpecificDefaultLibraries>
     </Link>
     <PostBuildEvent>
       <Command>$(SolutionDir)Bin\x64\$(Configuration)\watcom.x64.exe $(SolutionDir)Bin\x64\$(Configuration)\$(ProjectName).x64.dll</Command>

@@ -21,7 +21,6 @@ SOFTWARE.
 */
 
 #include "Graphics.Basic.hxx"
-// #include "Images.hxx" // TODO
 #include "Mathematics.Basic.hxx"
 #include "Renderer.hxx"
 #include "RendererValues.hxx"
@@ -33,7 +32,6 @@ SOFTWARE.
 
 #define MAX_SETTINGS_BUFFER_LENGTH 80
 
-// using namespace Images; // TODO
 using namespace Mathematics;
 using namespace Renderer;
 using namespace RendererModuleValues;
@@ -576,7 +574,6 @@ namespace RendererModule
         while (TRUE)
         {
             code = D3D_OK;
-
             State.Device.Presentation.BackBufferWidth = width;
             State.Device.Presentation.BackBufferHeight = height;
 
@@ -918,10 +915,7 @@ namespace RendererModule
         ZeroMemory(ModuleDescriptor.Capabilities.Capabilities,
             MAX_DEVICE_CAPABILITIES_COUNT * sizeof(RendererModuleDescriptorDeviceCapabilities));
 
-        BOOL found = FALSE;
         u32 count = MIN_ACTUAL_DEVICE_CAPABILITIES_INDEX;
-        u32 indx = RENDERER_RESOLUTION_MODE_NONE;
-
         const u32 modes = State.DX.Instance->GetAdapterModeCount(State.Device.Index);
 
         for (u32 x = 0; x < modes; x++)
@@ -934,93 +928,30 @@ namespace RendererModule
             const u32 format = AcquireRendererDeviceFormat(mode.Format);
             const u32 bits = AcquireRendererDeviceFormatSize(mode.Format, RendererDeviceFormatSizeBits);
 
-            if (format != RENDERER_PIXEL_FORMAT_NONE
-                && (bits == GRAPHICS_BITS_PER_PIXEL_16 || bits == GRAPHICS_BITS_PER_PIXEL_32)
-                && (GRAPHICS_RESOLUTION_512 - 1) < mode.Width)
+            if (format != RENDERER_PIXEL_FORMAT_NONE && bits != 0
+                && mode.Width >= GRAPHICS_RESOLUTION_640 && mode.Height >= GRAPHICS_RESOLUTION_480)
             {
-                if (mode.Width == GRAPHICS_RESOLUTION_640)
+                if (mode.Width == GRAPHICS_RESOLUTION_640
+                    && mode.Height == GRAPHICS_RESOLUTION_480
+                    && bits == GRAPHICS_BITS_PER_PIXEL_16)
                 {
-                    if (mode.Width = GRAPHICS_RESOLUTION_640)
-                    {
-                        if (mode.Height == GRAPHICS_RESOLUTION_480)
-                        {
-                            if (format == RENDERER_PIXEL_FORMAT_R5G6B5)
-                            {
-                                indx = RENDERER_RESOLUTION_MODE_640_480_16; found = TRUE;
-                            }
-                            else if (format == RENDERER_PIXEL_FORMAT_A8R8G8B8)
-                            {
-                                indx = RENDERER_RESOLUTION_MODE_640_480_32; found = TRUE;
-                            }
-                        }
-                    }
-                    else if (mode.Width == GRAPHICS_RESOLUTION_800)
-                    {
-                        if (mode.Height == GRAPHICS_RESOLUTION_600)
-                        {
-                            if (format == RENDERER_PIXEL_FORMAT_R5G6B5)
-                            {
-                                indx = RENDERER_RESOLUTION_MODE_800_600_16; found = TRUE;
-                            }
-                            else if (format == RENDERER_PIXEL_FORMAT_A8R8G8B8)
-                            {
-                                indx = RENDERER_RESOLUTION_MODE_800_600_32; found = TRUE;
-                            }
-                        }
-                    }
-                    else if (mode.Width == GRAPHICS_RESOLUTION_1024)
-                    {
-                        if (mode.Height == GRAPHICS_RESOLUTION_768)
-                        {
-                            if (format == RENDERER_PIXEL_FORMAT_R5G6B5)
-                            {
-                                indx = RENDERER_RESOLUTION_MODE_1024_768_16; found = TRUE;
-                            }
-                            else if (format == RENDERER_PIXEL_FORMAT_A8R8G8B8)
-                            {
-                                indx = RENDERER_RESOLUTION_MODE_1024_768_32; found = TRUE;
-                            }
-                        }
-                    }
-                    else if (mode.Width == GRAPHICS_RESOLUTION_1280)
-                    {
-                        if (mode.Height == GRAPHICS_RESOLUTION_1024)
-                        {
-                            if (format == RENDERER_PIXEL_FORMAT_R5G6B5)
-                            {
-                                indx = RENDERER_RESOLUTION_MODE_1280_1024_16; found = TRUE;
-                            }
-                            else if (format == RENDERER_PIXEL_FORMAT_A8R8G8B8)
-                            {
-                                indx = RENDERER_RESOLUTION_MODE_1280_1024_32; found = TRUE;
-                            }
-                        }
-                    }
-                    else if (mode.Width == GRAPHICS_RESOLUTION_1600)
-                    {
-                        if (mode.Height == GRAPHICS_RESOLUTION_1200)
-                        {
-                            if (format == RENDERER_PIXEL_FORMAT_R5G6B5)
-                            {
-                                indx = RENDERER_RESOLUTION_MODE_1600_1200_16; found = TRUE;
-                            }
-                            else if (format == RENDERER_PIXEL_FORMAT_A8R8G8B8)
-                            {
-                                indx = RENDERER_RESOLUTION_MODE_1600_1200_32; found = TRUE;
-                            }
-                        }
-                    }
-                    else if (mode.Width == GRAPHICS_RESOLUTION_2048 && mode.Height == GRAPHICS_RESOLUTION_1536)
-                    {
-                        if (format == RENDERER_PIXEL_FORMAT_R5G6B5)
-                        {
-                            indx = RENDERER_RESOLUTION_MODE_2048_1536_16; found = TRUE;
-                        }
-                        else if (format == RENDERER_PIXEL_FORMAT_A8R8G8B8)
-                        {
-                            indx = RENDERER_RESOLUTION_MODE_1600_1200_32; found = TRUE;
-                        }
-                    }
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].Width = mode.Width;
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].Height = mode.Height;
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].Bits = bits;
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].Format = format;
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].IsActive = TRUE;
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].Unk03 = 3;
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].Unk04 = 2;
+                }
+                else if (count < MAX_DEVICE_CAPABILITIES_COUNT)
+                {
+                    ModuleDescriptor.Capabilities.Capabilities[count].Width = mode.Width;
+                    ModuleDescriptor.Capabilities.Capabilities[count].Height = mode.Height;
+                    ModuleDescriptor.Capabilities.Capabilities[count].Bits = bits;
+                    ModuleDescriptor.Capabilities.Capabilities[count].Format = format;
+                    ModuleDescriptor.Capabilities.Capabilities[count].IsActive = TRUE;
+                    ModuleDescriptor.Capabilities.Capabilities[count].Unk03 = 3;
+                    ModuleDescriptor.Capabilities.Capabilities[count].Unk04 = 2;
 
                     count++;
                 }
@@ -1216,6 +1147,10 @@ namespace RendererModule
         {
             if (State.Textures.Formats[x] != D3DFMT_UNKNOWN)
             {
+#ifdef SUPPORT_PALETTE_TEXTURES
+                if (State.Textures.Formats[x] == D3DFMT_P8) { continue; }
+#endif
+
                 if (State.DX.Instance->CheckDeviceFormat(0, D3DDEVTYPE_HAL,
                     format, D3DUSAGE_NONE, D3DRTYPE_TEXTURE, State.Textures.Formats[x]) != D3D_OK)
                 {
@@ -1425,11 +1360,60 @@ namespace RendererModule
         if (tex == NULL) { return FALSE; }
         if (pixels == NULL && palette == NULL) { return FALSE; }
 
+#ifdef SUPPORT_PALETTE_TEXTURES
+        if (tex->IsPalette)
+        {
+            BOOL update = FALSE;
+            if (palette != NULL)
+            {
+                update = TRUE;
+                for (u32 x = 0; x < MAX_TEXTURE_PALETTE_COLOR_COUNT; x++)
+                {
+                    tex->PaletteEntries[x].peRed = (u8)RGBA_GETRED(palette[x]);
+                    tex->PaletteEntries[x].peGreen = (u8)RGBA_GETGREEN(palette[x]);
+                    tex->PaletteEntries[x].peBlue = (u8)RGBA_GETBLUE(palette[x]);
+                    tex->PaletteEntries[x].peFlags = (u8)RGBA_GETALPHA(palette[x]);
+                }
+            }
+
+            if (pixels != NULL)
+            {
+                update = TRUE;
+                CopyMemory(tex->PalettePixels, pixels, tex->PixelCount);
+            }
+
+            if (update)
+            {
+                for (u32 x = 0; x < tex->PixelCount; x++)
+                {
+                    const u32 indx = tex->PalettePixels[x];
+                    if (indx == (MAX_TEXTURE_PALETTE_COLOR_COUNT - 1))
+                    {
+                        tex->Pixels[x] = 0x00000000;
+                    }
+                    else
+                    {
+                        const u32 a = tex->PaletteEntries[indx].peFlags;
+                        const u32 r = tex->PaletteEntries[indx].peRed;
+                        const u32 g = tex->PaletteEntries[indx].peGreen;
+                        const u32 b = tex->PaletteEntries[indx].peBlue;
+
+                        tex->Pixels[x] = (a << 24) | (r << 16) | (g << 8) | b;
+                    }
+                }
+            }
+        }
+
+        u32* pix = tex->IsPalette ? tex->Pixels : (u32*)pixels;
+#else
+
         if (palette != NULL) { if (!UpdateRendererTexturePalette(tex, palette)) { return FALSE; } }
 
         if (pixels == NULL) { return TRUE; }
 
         u32* pix = (u32*)pixels;
+
+#endif
 
         if (tex->PixelFormat == RENDERER_PIXEL_FORMAT_DXT1
             || tex->PixelFormat == RENDERER_PIXEL_FORMAT_DXT3)
@@ -1443,7 +1427,7 @@ namespace RendererModule
             }
         }
 
-        for (u32 x = 0; x < tex->MipMapCount; x++)
+        for (u32 x = 0; x <= tex->MipMapCount; x++)
         {
             IDirect3DSurface8* surface = NULL;
             tex->Texture->GetSurfaceLevel(x, &surface);
@@ -1459,14 +1443,15 @@ namespace RendererModule
             surface->LockRect(&lock, NULL, D3DLOCK_NOSYSLOCK | D3DLOCK_READONLY);
             surface->UnlockRect();
 
-            D3DRECT rect;
-            ZeroMemory(&rect, sizeof(D3DRECT));
+            RECT rect;
+            ZeroMemory(&rect, sizeof(RECT));
 
-            rect.x2 = desc.Width;
-            rect.y2 = desc.Height;
+            rect.right = desc.Width;
+            rect.bottom = desc.Height;
 
-            if (UpdateRendererTextureSurface(surface,
-                0, &rect, pix, tex->TextureFormat, lock.Pitch, 0, &rect, 1, 0) != D3D_OK)
+            if (D3DXLoadSurfaceFromMemory(surface,
+                NULL, &rect, pix, tex->TextureFormat, lock.Pitch,
+                NULL, &rect, D3DX_FILTER_NONE, GRAPCHICS_COLOR_BLACK) != D3D_OK)
             {
                 surface->Release();
 
@@ -1477,14 +1462,6 @@ namespace RendererModule
 
             pix = (u32*)((addr)pix + (addr)(lock.Pitch * desc.Height));
         }
-
-        return TRUE;
-    }
-
-    // 0x60007c90
-    BOOL UpdateRendererTextureRectangle(Renderer::RendererTexture* tex, const u32* pixels, const u32* palette, const s32 x, const s32 y, const s32 width, const s32 height, const s32 size, const s32 level)
-    {
-        // TODO NOT IMPLEMENTED
 
         return TRUE;
     }
@@ -1682,6 +1659,14 @@ namespace RendererModule
     // 0x600087e0
     u32 DisposeRendererTexture(RendererTexture* tex)
     {
+#ifdef SUPPORT_PALETTE_TEXTURES
+        if (tex->IsPalette)
+        {
+            if (tex->Pixels != NULL) { free(tex->Pixels); }
+            if (tex->PalettePixels != NULL) { free(tex->PalettePixels); }
+        }
+#endif
+
         if (State.Lambdas.ReleaseMemory != NULL) { return State.Lambdas.ReleaseMemory(tex); }
 
         free(tex);
@@ -1926,13 +1911,12 @@ namespace RendererModule
         if (tex->Palette != INVALID_TEXTURE_PALETTE_VALUE)
         {
             PALETTEENTRY entries[MAX_TEXTURE_PALETTE_COLOR_COUNT];
-
             for (u32 x = 0; x < MAX_TEXTURE_PALETTE_COLOR_COUNT; x++)
             {
-                entries[x].peRed = (palette[x] >> 16) & 0xFF;
-                entries[x].peGreen = (palette[x] >> 8) & 0xFF;
-                entries[x].peBlue = (palette[x] >> 0) & 0xFF;
-                entries[x].peFlags = (palette[x] >> 24) & 0xFF;
+                entries[x].peRed = (u8)RGBA_GETRED(palette[x]);
+                entries[x].peGreen = (u8)RGBA_GETGREEN(palette[x]);
+                entries[x].peBlue = (u8)RGBA_GETBLUE(palette[x]);
+                entries[x].peFlags = (u8)RGBA_GETALPHA(palette[x]);
             }
 
             if (State.DX.Device->SetPaletteEntries(tex->Palette, entries) != D3D_OK) { return FALSE; }
@@ -2039,14 +2023,5 @@ namespace RendererModule
                 return value * 32 + indx;
             }
         }
-    }
-
-    // 0x6000989a
-    HRESULT UpdateRendererTextureSurface(LPDIRECT3DSURFACE8 surface,
-        const u32 todo_2, D3DRECT* src, const u32* pixels, D3DFORMAT format, const u32 pitch,
-        const u32 todo_7, D3DRECT* dst, const u32 todo_9, const u32 todo_10)
-    {
-        // TODO NOT IMPLEMENTED
-        return FALSE;
     }
 }

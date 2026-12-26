@@ -23,7 +23,6 @@ SOFTWARE.
 #include "Graphics.Basic.hxx"
 #include "RendererValues.hxx"
 
-// using namespace Images; // TODO
 using namespace Renderer;
 using namespace RendererModule;
 
