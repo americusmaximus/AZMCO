@@ -2473,10 +2473,12 @@ namespace RendererModule
             palette = tex->Palette;
         }
 
+#ifndef SUPPORT_PALETTE_TEXTURES
         if (palette != INVALID_TEXTURE_PALETTE_VALUE)
         {
             State.DX.Device->SetCurrentTexturePalette(palette);
         }
+#endif
 
         SelectRendererStateValue(RENDERER_MODULE_STATE_SELECT_TEXTURE, tex);
 
