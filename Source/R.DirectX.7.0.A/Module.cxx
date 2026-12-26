@@ -2550,13 +2550,13 @@ namespace RendererModule
 
     // 0x60008e70
     // a.k.a. THRASH_talloc
-    DLLAPI RendererTexture* STDCALLAPI AllocateTexture(const u32 width, const u32 height, const u32 format, const u32 palette, const u32 state)
+    DLLAPI RendererTexture* STDCALLAPI AllocateTexture(const u32 width, const u32 height, const u32 format, const u32 options, const u32 state)
     {
         if (State.DX.Active.Instance != NULL)
         {
             if (State.DX.Active.Instance->TestCooperativeLevel() == DD_OK)
             {
-                return AllocateRendererTexture(width, height, format, palette, state, FALSE);
+                return AllocateRendererTexture(width, height, format, options, state, FALSE);
             }
         }
 
@@ -2565,6 +2565,7 @@ namespace RendererModule
 
     // 0x60008eb0
     // a.k.a. THRASH_tfree
+    // NOTE: Never being called by the application.
     DLLAPI u32 STDCALLAPI ReleaseTexture(RendererTexture* tex)
     {
         if (State.Textures.Recent == NULL) { return RENDERER_MODULE_FAILURE; }
@@ -2619,11 +2620,11 @@ namespace RendererModule
             if (State.Textures.Current->Texture != NULL) { State.Textures.Current->Texture->Release(); }
             if (State.Textures.Current->Surface != NULL) { State.Textures.Current->Surface->Release(); }
 
-            RendererTexture* tex = State.Textures.Current;
+            RendererTexture* prev = State.Textures.Current->Previous;
 
-            State.Textures.Current = State.Textures.Current->Previous;
+            ReleaseRendererTexture(State.Textures.Current);
 
-            ReleaseRendererTexture(tex);
+            State.Textures.Current = prev;
         }
 
         State.Textures.Current = NULL;
@@ -2652,18 +2653,19 @@ namespace RendererModule
 
     // 0x60008f60
     // a.k.a. THRASH_tupdaterect
-    DLLAPI RendererTexture* STDCALLAPI UpdateTextureRectangle(RendererTexture* tex, const u32* pixels, const u32* palette, const s32 x, const s32 y, const s32 width, const s32 height, const s32 size, const s32 level)
+    // NOTE: Never being called by the application.
+    DLLAPI RendererTexture* STDCALLAPI UpdateTextureRectangle(RendererTexture* tex, const u32* pixels, const u32* palette, const s32 x, const s32 y, const s32 width, const s32 height, const s32 stride, const s32)
     {
-        if (tex != NULL && pixels != NULL && 0 < width && 0 < height)
+        if (tex != NULL && pixels != NULL && width > 0 && height > 0)
         {
-            return UpdateRendererTexture(tex, pixels, palette, x, y, width, height, size) ? tex : NULL;
+            return tex; // TODO NOT IMPLEMENTED
         }
 
         return NULL;
     }
 
     // 0x60001820
-    // a.k.a.  _THRASH_unlockwindow
+    // a.k.a. THRASH_unlockwindow
     DLLAPI u32 STDCALLAPI UnlockGameWindow(const RendererModuleWindowLock* state)
     {
         if (State.Lock.IsActive && State.Lock.Surface != NULL)
@@ -2763,7 +2765,7 @@ namespace RendererModule
         {
             const addr offset = (xx * state->Stride) + (state->Stride * y) + (multiplier * x);
 
-            CopyMemory((void*)((addr)state->Data + (addr)offset), &pixels[xx * length], multiplier * width);
+            CopyMemory((void*)((addr)state->Data + (addr)offset), &pixels[xx * length], length);
         }
 
         return UnlockGameWindow(state);

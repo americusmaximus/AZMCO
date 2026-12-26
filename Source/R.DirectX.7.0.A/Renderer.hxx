@@ -93,30 +93,35 @@ inline void LOGMESSAGE(...) { }
 #define LOGMESSAGE(...) Message(RENDERER_MODULE_MESSAGE_SEVERITY_MESSAGE, __VA_ARGS__)
 #endif
 
+#if _MSC_VER <= 1200
+#define isnan _isnan
+#endif
+
 namespace Renderer
 {
     struct RendererTexture
     {
-        DWORD Handle;
-        u32 Width;
-        u32 Height;
-        u32 Format;
-        u32 Options;
-        u32 MipMapCount;
-        u32 Stage;
-        RendererTexture* Previous;
-        u32 Bytes;
-        s32 TextureFormat;
-        u32 MemoryType;
-        BOOL Is16Bit;
-        IDirectDrawSurface7* Surface;
-        IDirectDrawSurface7* Texture;
-        IDirectDrawPalette* Palette;
-        DDSURFACEDESC2 Descriptor;
-        u32 Colors;
+        DWORD Handle;                   // 0x0
+        u32 Width;                      // 0x4
+        u32 Height;                     // 0x8
+        u32 PixelFormat;                // 0xC
+        u32 Options;                    // 0x10
+        u32 MipMapCount;                // 0x14
+        u32 Stage;                      // 0x18
+        RendererTexture* Previous;      // 0x1C
+        u32 PixelSize;                  // 0x20
+        u32 TextureFormat;              // 0x24
+        u32 MemoryType;                 // 0x28
+        BOOL Is16Bit;                   // 0x2C
+        IDirectDrawSurface7* Surface;   // 0x30
+        IDirectDrawSurface7* Texture;   // 0x34
+        IDirectDrawPalette* Palette;    // 0x38
+        DDSURFACEDESC2 Descriptor;      // 0x3C
+        u32 Colors;                     // 0xB8
 
 #ifdef SUPPORT_PALETTE_TEXTURES
         BOOL IsPalette;
+        u32 PixelCount;
         PALETTEENTRY PaletteEntries[MAX_TEXTURE_PALETTE_COLOR_COUNT];
         u8* PalettePixels;
         u16* Pixels;
@@ -438,10 +443,10 @@ namespace RendererModule
 
         struct
         {
-            u32 X0; // 0x600172b0
-            u32 Y0; // 0x600172b4
-            u32 X1; // 0x600172b8
-            u32 Y1; // 0x600172bc
+            s32 X0; // 0x600172b0
+            s32 Y0; // 0x600172b4
+            s32 X1; // 0x600172b8
+            s32 Y1; // 0x600172bc
         } ViewPort;
 
         struct
@@ -499,7 +504,7 @@ namespace RendererModule
     inline u32 AcquireNormal(const f32x3* a, const f32x3* b, const f32x3* c) { const s32 value = (s32)((b->X - a->X) * (c->Y - a->Y) - (c->X - a->X) * (b->Y - a->Y)); return *(u32*)&value; }
     Renderer::RendererTexture* AllocateRendererTexture(const u32 size);
     Renderer::RendererTexture* AllocateRendererTexture(const u32 width, const u32 height, const u32 format, const u32 options, const u32 state, const BOOL destination);
-    Renderer::RendererTexture* AllocateRendererTexture(void);
+    Renderer::RendererTexture* InitializeRendererTexture(void);
     RendererModuleWindowLock* RendererLock(const u32 mode);
     s32 AcquireMinimumRendererDeviceResolutionModeIndex(const u32 width, const u32 height, const u32 bpp);
     s32 AcquireRendererDeviceResulutionModeScore(const RendererModuleDescriptorDeviceCapabilities* caps, const u32 width, const u32 height, const u32 bpp);
