@@ -1170,6 +1170,10 @@ namespace RendererModule
         State.Textures.Formats[RENDERER_PIXEL_FORMAT_R4G4B4] =
             State.DX.Instance->CheckDeviceFormat(0, D3DDEVTYPE_HAL, D3DFMT_R5G6B5, D3DUSAGE_NONE, D3DRTYPE_TEXTURE, D3DFMT_A4R4G4B4) == D3D_OK ? D3DFMT_A4R4G4B4 : D3DFMT_UNKNOWN;
 
+#ifdef SUPPORT_PALETTE_TEXTURES
+        State.Textures.Formats[RENDERER_PIXEL_FORMAT_P8] = State.Textures.Formats[RENDERER_PIXEL_FORMAT_A8R8G8B8];
+#endif
+
         State.Textures.Formats[RENDERER_PIXEL_FORMAT_DXT1] =
             State.DX.Instance->CheckDeviceFormat(0, D3DDEVTYPE_HAL, D3DFMT_R5G6B5, D3DUSAGE_NONE, D3DRTYPE_TEXTURE, D3DFMT_DXT1) == D3D_OK ? D3DFMT_DXT1 : D3DFMT_UNKNOWN;
         State.Textures.Formats[RENDERER_PIXEL_FORMAT_DXT3] =
@@ -1291,7 +1295,12 @@ namespace RendererModule
         tex->Colors = 0;
 
 #ifdef SUPPORT_PALETTE_TEXTURES
-        TODO
+        tex->IsPalette = FALSE;
+        tex->Pixels = NULL;
+        tex->PixelCount = 0;
+        tex->PalettePixels = NULL;
+
+        ZeroMemory(tex->PaletteEntries, MAX_TEXTURE_PALETTE_COLOR_COUNT * sizeof(PALETTEENTRY));
 #endif
 
         if (State.DX.Device->CreateRenderTarget(width, height,
@@ -1338,7 +1347,50 @@ namespace RendererModule
         if (pixels == NULL && palette == NULL) { return FALSE; }
 
 #ifdef SUPPORT_PALETTE_TEXTURES
-	TODO
+        if (tex->IsPalette)
+        {
+            BOOL update = FALSE;
+            if (palette != NULL)
+            {
+                update = TRUE;
+                for (u32 x = 0; x < MAX_TEXTURE_PALETTE_COLOR_COUNT; x++)
+                {
+                    tex->PaletteEntries[x].peRed = (u8)RGBA_GETRED(palette[x]);
+                    tex->PaletteEntries[x].peGreen = (u8)RGBA_GETGREEN(palette[x]);
+                    tex->PaletteEntries[x].peBlue = (u8)RGBA_GETBLUE(palette[x]);
+                    tex->PaletteEntries[x].peFlags = (u8)RGBA_GETALPHA(palette[x]);
+                }
+            }
+
+            if (pixels != NULL)
+            {
+                update = TRUE;
+                CopyMemory(tex->PalettePixels, pixels, tex->PixelCount);
+            }
+
+            if (update)
+            {
+                for (u32 x = 0; x < tex->PixelCount; x++)
+                {
+                    const u32 indx = tex->PalettePixels[x];
+                    if (indx == (MAX_TEXTURE_PALETTE_COLOR_COUNT - 1))
+                    {
+                        tex->Pixels[x] = 0x00000000;
+                    }
+                    else
+                    {
+                        const u32 a = tex->PaletteEntries[indx].peFlags;
+                        const u32 r = tex->PaletteEntries[indx].peRed;
+                        const u32 g = tex->PaletteEntries[indx].peGreen;
+                        const u32 b = tex->PaletteEntries[indx].peBlue;
+
+                        tex->Pixels[x] = (a << 24) | (r << 16) | (g << 8) | b;
+                    }
+                }
+            }
+        }
+
+        u32* pix = tex->IsPalette ? tex->Pixels : (u32*)pixels;
 #else
 
         if (palette != NULL) { if (!UpdateRendererTexturePalette(tex, palette)) { return FALSE; } }
