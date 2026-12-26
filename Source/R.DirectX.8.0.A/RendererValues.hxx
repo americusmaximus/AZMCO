@@ -22,7 +22,6 @@ SOFTWARE.
 
 #pragma once
 
-#include "Images.hxx"
 #include "Renderer.hxx"
 
 namespace RendererModuleValues
@@ -54,19 +53,14 @@ namespace RendererModuleValues
 
     extern s32 RendererTextureFormatStates[MAX_TEXTURE_FORMAT_COUNT];           // 0x6001d9e0
 
-    extern u32 PixelFormatSizes[MAX_TEXTURE_FORMAT_COUNT];                      // 0x6001c198
-
-    extern BOOL IsTexturePaletteInactive;                                       // 0x6001c220
-
-    extern Images::ImageFormatDescriptor ImageFormatDescriptors[MAX_IMAGE_FORMAT_DESCRIPTOR_COUNT]; // 0x6001c230
-
-    extern u32 TexturePaletteIndexes[MAX_TEXTURE_PALETTE_INDEX_COUNT];          // 0x6001e140
-    extern u32 TexturePaletteValues[MAX_TEXTURE_PALETTE_INDEX_COUNT];           // 0x6001e940
-
-    extern f32 ImageLinearColorModifiers[MAX_IMAGE_COLOR_MODIFIER_VALUES_COUNT];    // 0x6001c6e8
-    extern f32 ImageGradientColorModifiers[MAX_IMAGE_COLOR_MODIFIER_VALUES_COUNT];  // 0x6001c768
-
     extern s32 UnknownArray06[MAX_ACTIVE_UNKNOWN_COUNT];                        // 0x6001c010 // TODO
 
     extern RendererModule::RendererStateRange ActiveRendererStates[RENDERER_MAX_ALLOWED_STATE_RANGE_COUNT]; // 0x6001c050
+
+    extern u32 PixelFormatSizes[MAX_TEXTURE_FORMAT_COUNT];                      // 0x6001c198
+
+    extern BOOL IsTexturePaletteValuesRequireInitialization;                    // 0x6001c220
+
+    extern u32 TexturePaletteIndexes[MAX_TEXTURE_PALETTE_INDEX_COUNT];          // 0x6001e140
+    extern u32 TexturePaletteValues[MAX_TEXTURE_PALETTE_INDEX_COUNT];           // 0x6001e940
 }

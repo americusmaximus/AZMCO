@@ -97,10 +97,10 @@ namespace RendererModule
 
         vp.X = x0;
         vp.Y = y0;
-        vp.MinZ = 0.0f;
-        vp.MaxZ = 0.99998474f;
         vp.Width = x1 - x0;
         vp.Height = y1 - y0;
+        vp.MinZ = 0.0f;
+        vp.MaxZ = 0.99998474f;
 
         const HRESULT result = State.DX.Device->SetViewport(&vp);
 
@@ -111,7 +111,6 @@ namespace RendererModule
 
     // 0x60001760
     // a.k.a. THRASH_createwindow
-    // NOTE: Never being called by the application.
     DLLAPI u32 STDCALLAPI CreateGameWindow(const u32 width, const u32 height, const u32 format, const u32 options)
     {
         const u32 indx = State.Window.Count + MIN_WINDOW_INDEX;
@@ -124,8 +123,8 @@ namespace RendererModule
 
         State.Windows[indx].Surface = surface;
 
-        RendererTexture* stencil =
-            AllocateRendererDepthTexture(width, height, RENDERER_PIXEL_FORMAT_D16L, 0, 0, TRUE);
+        RendererTexture* stencil = AllocateRendererDepthTexture(width, height,
+            RENDERER_PIXEL_FORMAT_D16L, RENDERER_TEXTURE_OPTIONS_NONE, 0, TRUE);
 
         if (stencil == NULL)
         {
@@ -142,7 +141,6 @@ namespace RendererModule
 
     // 0x60001810
     // a.k.a. THRASH_destroywindow
-    // NOTE: Never being called by the application.
     DLLAPI u32 STDCALLAPI DestroyGameWindow(const u32 indx)
     {
         if ((MIN_WINDOW_INDEX - 1) < indx && indx < (State.Window.Count + MIN_WINDOW_INDEX))
@@ -208,7 +206,7 @@ namespace RendererModule
     // a.k.a. THRASH_drawlinemesh
     DLLAPI void STDCALLAPI DrawLineMesh(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
         State.Data.Counters.Lines += count;
 
@@ -246,7 +244,7 @@ namespace RendererModule
     // a.k.a. THRASH_drawlinestrip
     DLLAPI void STDCALLAPI DrawLineStrip(const u32 count, RVX* vertexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
         const RTLVX* points = (RTLVX*)vertexes;
 
@@ -258,7 +256,7 @@ namespace RendererModule
     // NOTE: Never being called by the application.
     DLLAPI void STDCALLAPI DrawLineStrips(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
         State.Data.Counters.Lines++;
 
@@ -343,7 +341,7 @@ namespace RendererModule
     // a.k.a. THRASH_drawpointmesh
     DLLAPI void STDCALLAPI DrawPointMesh(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
         State.Data.Counters.Points += count;
 
@@ -366,7 +364,7 @@ namespace RendererModule
     // a.k.a. THRASH_drawpointstrip
     DLLAPI void STDCALLAPI DrawPointStrip(const u32 count, RVX* vertexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
         RTLVX* points = (RTLVX*)vertexes;
 
@@ -443,7 +441,7 @@ namespace RendererModule
     // a.k.a. THRASH_drawquadmesh
     DLLAPI void STDCALLAPI DrawQuadMesh(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
         State.Data.Counters.Quads += count;
 
@@ -509,7 +507,7 @@ namespace RendererModule
     // NOTE: Never being called by the application.
     DLLAPI void STDCALLAPI DrawSpriteMesh(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
         u32 indxA = 0, indxB = 0;
         for (u32 x = 0; x < count; x++)
@@ -597,7 +595,7 @@ namespace RendererModule
     // a.k.a. THRASH_drawtrifan
     DLLAPI void STDCALLAPI DrawTriangleFan(const u32 count, RVX* vertexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
         const RTLVX* points = (RTLVX*)vertexes;
 
@@ -648,7 +646,7 @@ namespace RendererModule
     // a.k.a. THRASH_drawtrimesh
     DLLAPI void STDCALLAPI DrawTriangleMesh(const u32 count, RVX* vertexes, const u32* indexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
         State.Data.Counters.Triangles += count;
 
@@ -690,7 +688,7 @@ namespace RendererModule
     // a.k.a. THRASH_drawtristrip
     DLLAPI void STDCALLAPI DrawTriangleStrip(const u32 count, RVX* vertexes)
     {
-        if ((s32)count <= 0) { return; }
+        if (count == 0) { return; }
 
         const RTLVX* vs = (RTLVX*)vertexes;
 
@@ -832,7 +830,7 @@ namespace RendererModule
 
         IDirect3DSurface8* surface = (State.Window.Index < MIN_WINDOW_INDEX)
             ? State.DX.Surfaces.Surfaces[State.Window.Index]
-            : State.Windows[State.Window.Index].Surface->Surface;
+            : State.Windows[State.Window.Index].Surface->Target;
 
         if (surface == NULL) { return NULL; }
 
@@ -2481,12 +2479,15 @@ namespace RendererModule
     DLLAPI RendererTexture* STDCALLAPI AllocateTexture(const u32 width, const u32 height, const u32 format, const u32 options, const u32 state)
     {
         if (width == 0 || height == 0
-            || State.Textures.Formats[format] == D3DFMT_UNKNOWN || State.Textures.Illegal) { return NULL; }
+            || State.Textures.Formats[format] == D3DFMT_UNKNOWN || State.Textures.Illegal) {
+            return NULL;
+        }
 
-        RendererTexture* tex = tex = AllocateRendererTexture();
+        RendererTexture* tex = AllocateRendererTexture();
 
         if (tex == NULL) { return NULL; }
 
+        tex->Handle = 0;
         tex->Width = width;
         tex->Height = height;
 
@@ -2495,12 +2496,57 @@ namespace RendererModule
         tex->PixelSize = PixelFormatSizes[format];
 
         tex->Stage = MAKETEXTURESTAGEVALUE(state);
-        tex->MipMapCount = MAKETEXTUREMIPMAPVALUE(state) != 0 ? (MAKETEXTUREMIPMAPVALUE(state) + 1) : 0;
+        tex->MipMapCount = MAKETEXTUREMIPMAPVALUE(state) ? (MAKETEXTUREMIPMAPVALUE(state) + 1) : 0;
 
         tex->Texture = NULL;
-        
+
         tex->Is16Bit = tex->PixelFormat == RENDERER_PIXEL_FORMAT_R5G5B5 || tex->PixelFormat == RENDERER_PIXEL_FORMAT_R4G4B4;
+
+#ifdef SUPPORT_PALETTE_TEXTURES
+        if (options != RENDERER_TEXTURE_OPTIONS_NONE)
+        {
+            tex->IsPalette = TRUE;
+            tex->PixelCount = tex->Width * tex->Height;
+            tex->TextureFormat = State.Textures.Formats[RENDERER_PIXEL_FORMAT_A8R8G8B8];
+
+            for (u32 x = 1; x < tex->MipMapCount; x++)
+            {
+                tex->PixelCount += (tex->Width * tex->Height) >> x;
+            }
+
+            tex->PalettePixels = (u8*)malloc(tex->PixelCount);
+            if (tex->PalettePixels == NULL)
+            {
+                DisposeRendererTexture(tex);
+                return NULL;
+            }
+
+            ZeroMemory(tex->PalettePixels, tex->PixelCount);
+
+            tex->Pixels = (u32*)malloc(tex->PixelCount * sizeof(u32));
+
+            if (tex->Pixels == NULL)
+            {
+                DisposeRendererTexture(tex);
+                return NULL;
+            }
+
+            ZeroMemory(tex->Pixels, tex->PixelCount * sizeof(u32));
+
+            tex->Options = RENDERER_TEXTURE_OPTIONS_NONE;
+        }
+        else
+        {
+            tex->IsPalette = FALSE;
+            tex->Pixels = NULL;
+            tex->PalettePixels = NULL;
+        }
+
+        ZeroMemory(tex->PaletteEntries, MAX_TEXTURE_PALETTE_COLOR_COUNT * sizeof(PALETTEENTRY));
+#else
         tex->Options = options;
+#endif
+
         tex->MemoryType = RENDERER_MODULE_TEXTURE_LOCATION_SYSTEM_MEMORY;
         tex->Palette = INVALID_TEXTURE_PALETTE_VALUE;
         tex->Colors = 0;
@@ -2521,7 +2567,7 @@ namespace RendererModule
         tex->Previous = State.Textures.Current;
         State.Textures.Current = tex;
 
-        if (options == RENDERER_TEXTURE_OPTIONS_PALETTE) { tex->Palette = AcquireTexturePalette(); }
+        if (options == RENDERER_TEXTURE_OPTIONS_PALETTE) { tex->Palette = AcquireTexturePaletteIndex(); }
 
         return tex;
     }
@@ -2530,46 +2576,32 @@ namespace RendererModule
     // a.k.a. THRASH_tfree
     DLLAPI u32 STDCALLAPI ReleaseTexture(RendererTexture* tex)
     {
-        if (State.Textures.Current == NULL) { return RENDERER_MODULE_FAILURE; }
-
-        RendererTexture* prev = NULL;
-        RendererTexture* current = State.Textures.Current;
-        RendererTexture* next = NULL;
-
-        do
+        for (RendererTexture* current =
+            State.Textures.Current; current != NULL; current = current->Previous)
         {
             if (current == tex)
             {
-                if (current == State.Textures.Current) { State.Textures.Current = current->Previous; }
-                else if (next != NULL)
+                current->Previous = tex->Previous;
+
+                if (State.Textures.Current == current)
                 {
-                    if (current->Previous == NULL) { next->Previous = NULL; }
-                    else { next->Previous = current->Previous; }
+                    State.Textures.Current = current->Previous;
                 }
 
-                if (current->Texture != NULL)
-                {
-                    while (current->Texture->Release() != D3D_OK) { }
+                if (tex->Texture != NULL) { while (tex->Texture->Release()) { } }
 
-                    current->Texture = NULL;
+                if (tex->Palette != INVALID_TEXTURE_PALETTE_VALUE)
+                {
+                    ReleaseTexturePaletteIndex(tex->Palette);
+
+                    tex->Palette = INVALID_TEXTURE_PALETTE_VALUE;
                 }
 
-                if (current->Palette != INVALID_TEXTURE_PALETTE_VALUE)
-                {
-                    ReleaseTexturePalette(current->Palette);
-
-                    current->Palette = INVALID_TEXTURE_PALETTE_VALUE;
-                }
-
-                DisposeRendererTexture(current);
+                DisposeRendererTexture(tex);
 
                 return RENDERER_MODULE_SUCCESS;
             }
-
-            prev = current->Previous;
-            next = current;
-            current = prev;
-        } while (prev != NULL);
+        }
 
         return RENDERER_MODULE_FAILURE;
     }
@@ -2587,18 +2619,14 @@ namespace RendererModule
         while (State.Textures.Current != NULL)
         {
             RendererTexture* tex = State.Textures.Current;
-
             State.Textures.Current = State.Textures.Current->Previous;
-
             ReleaseTexture(tex);
         }
 
         State.Textures.Current = NULL;
-
         State.Textures.Illegal = FALSE;
 
         BeginRendererScene();
-
         InitializeRenderState55();
 
         return RENDERER_MODULE_SUCCESS;
@@ -2610,20 +2638,21 @@ namespace RendererModule
     {
         if (State.Lock.IsActive) { UnlockGameWindow(NULL); }
 
-        if (tex != NULL && pixels != NULL) { return UpdateRendererTexture(tex, pixels, palette) ? tex : NULL; }
+        if (tex == NULL || pixels == NULL) { return NULL; }
 
-        return NULL;
+        return UpdateRendererTexture(tex, pixels, palette) ? tex : NULL;
+
     }
 
     // 0x60006ff0
     // a.k.a. THRASH_tupdaterect
-    DLLAPI RendererTexture* STDCALLAPI UpdateTextureRectangle(RendererTexture* tex, const u32* pixels, const u32* palette, const s32 x, const s32 y, const s32 width, const s32 height, const s32 size, const s32 level)
+    DLLAPI RendererTexture* STDCALLAPI UpdateTextureRectangle(RendererTexture* tex, const u32* pixels, const u32* palette, const s32 x, const s32 y, const s32 width, const s32 height, const s32 stride, const s32 level)
     {
         if (State.Lock.IsActive) { UnlockGameWindow(NULL); }
 
-        if (tex != NULL && pixels != NULL)
+        if (tex != NULL && pixels == NULL)
         {
-            return UpdateRendererTextureRectangle(tex, pixels, palette, x, y, width, height, size, level) ? tex : NULL;
+            return tex; // TODO NOT IMPLEMENTED
         }
 
         return NULL;
@@ -2669,8 +2698,8 @@ namespace RendererModule
 
             if ((State.Window.Count + MIN_WINDOW_INDEX) <= indx) { return RENDERER_MODULE_FAILURE; }
 
-            IDirect3DSurface8* surface = State.Windows[indx].Surface->Surface;
-            IDirect3DSurface8* stencil = State.Windows[indx].Stencil->Surface;
+            IDirect3DSurface8* surface = State.Windows[indx].Surface->Target;
+            IDirect3DSurface8* stencil = State.Windows[indx].Stencil->Target;
 
             if (surface == NULL) { return RENDERER_MODULE_FAILURE; }
 
@@ -2697,8 +2726,8 @@ namespace RendererModule
             {
                 if ((State.Window.Count + MIN_WINDOW_INDEX) <= indx) { return RENDERER_MODULE_FAILURE; }
 
-                IDirect3DSurface8* surface = State.Windows[indx].Surface->Surface;
-                IDirect3DSurface8* stencil = State.Windows[indx].Stencil->Surface;
+                IDirect3DSurface8* surface = State.Windows[indx].Surface->Target;
+                IDirect3DSurface8* stencil = State.Windows[indx].Stencil->Target;
 
                 if (surface == NULL) { return RENDERER_MODULE_FAILURE; }
 

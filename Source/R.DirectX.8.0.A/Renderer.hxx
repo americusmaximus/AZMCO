@@ -23,7 +23,6 @@ SOFTWARE.
 #pragma once
 
 #include "DirectX.hxx"
-#include "Images.hxx"
 #include "RendererModule.Export.hxx"
 
 #define CLEAR_DEPTH_VALUE                           (1.0f)
@@ -34,28 +33,28 @@ SOFTWARE.
 #define DEFAULT_VERTEX_MAX_DEPTH                    (65535.0f)
 #define DEFAULT_VERTEX_MIN_DEPTH                    (1.0f)
 #define ENVIRONMENT_SECTION_NAME                    "DX8"
+#define INVALID_TEXTURE_PALETTE_INDEX               U32_MAX
 #define INVALID_TEXTURE_PALETTE_VALUE               0xFFFF
 #define MAX_ACTIVE_SURFACE_COUNT                    8
 #define MAX_ACTIVE_UNKNOWN_COUNT                    11
 #define MAX_DEVICE_CAPABILITIES_COUNT               256
 #define MAX_ENUMERATE_DEVICE_NAME_COUNT             60 /* ORIGINAL: 10 */
-#define MAX_IMAGE_FORMAT_DESCRIPTOR_COUNT           30
 #define MAX_INPUT_FOG_ALPHA_COUNT                   64
 #define MAX_OUTPUT_FOG_ALPHA_COUNT                  256
 #define MAX_OUTPUT_FOG_ALPHA_VALUE                  255
 #define MAX_RENDER_PACKET_COUNT                     10000
-#define MAX_TEXTURE_FORMAT_COUNT                    34
-#define MAX_TEXTURE_PALETTE_COLOR_COUNT             256
 #define MAX_RENDERER_DEVICE_DEPTH_FORMAT_COUNT      5
 #define MAX_RENDERER_DEVICE_FORMAT_COUNT            2
-#define MAX_TEXTURE_STAGE_COUNT                     8
-#define MAX_TEXTURE_PALETTE_INDEX_COUNT             512
 #define MAX_RENDERER_SAVE_STATE_COUNT               256 /* ORIGINAL: 120 */
+#define MAX_TEXTURE_FORMAT_COUNT                    34
+#define MAX_TEXTURE_PALETTE_COLOR_COUNT             256
+#define MAX_TEXTURE_PALETTE_INDEX_COUNT             512
+#define MAX_TEXTURE_STAGE_COUNT                     8
 #define MAX_VERTEX_BUFFER_SIZE                      2621400
 #define MAX_VERTEX_COUNT                            65535
 #define MAX_WINDOW_COUNT                            1024
 #define MAX_WINDOW_TEXTURE_COUNT                    65535
-#define MIN_ACTUAL_DEVICE_CAPABILITIES_INDEX        8
+#define MIN_ACTUAL_DEVICE_CAPABILITIES_INDEX        2
 #define MIN_SIMULTANEOUS_TEXTURE_COUNT              1
 #define MIN_WINDOW_INDEX                            8
 
@@ -81,25 +80,33 @@ namespace Renderer
 {
     struct RendererTexture
     {
-        DWORD Handle;
-        u32 Width;
-        u32 Height;
-        u32 PixelFormat;
-        u32 Options;
-        u32 MipMapCount;
-        u32 Stage;
-        RendererTexture* Previous;
-        u32 PixelSize;
-        D3DFORMAT TextureFormat;
-        u32 MemoryType;
-        BOOL Is16Bit;
+        DWORD Handle;                   // 0x0
+        u32 Width;                      // 0x4
+        u32 Height;                     // 0x8
+        u32 PixelFormat;                // 0xC
+        u32 Options;                    // 0x10
+        u32 MipMapCount;                // 0x14
+        u32 Stage;                      // 0x18
+        RendererTexture* Previous;      // 0x1C
+        u32 PixelSize;                  // 0x20
+        D3DFORMAT TextureFormat;        // 0x24
+        u32 MemoryType;                 // 0x28
+        BOOL Is16Bit;                   // 0x2C
         union
         {
+            IDirect3DSurface8* Target;
             IDirect3DTexture8* Texture;
-            IDirect3DSurface8* Surface;
-        };
-        u32 Palette;
-        u32 Colors;
+        };                              // 0x30
+        u32 Palette;                    // 0x34
+        u32 Colors;                     // 0x38
+
+#ifdef SUPPORT_PALETTE_TEXTURES
+        BOOL IsPalette;
+        u32 PixelCount;
+        PALETTEENTRY PaletteEntries[MAX_TEXTURE_PALETTE_COLOR_COUNT];
+        u8* PalettePixels;
+        u32* Pixels;
+#endif
     };
 }
 
@@ -332,11 +339,9 @@ namespace RendererModule
     BOOL SelectRendererTextureStage(const u32 stage, const D3DTEXTURESTAGESTATETYPE type, const DWORD value);
     BOOL UpdateRendererTexture(Renderer::RendererTexture* tex, const u32* pixels, const u32* palette);
     BOOL UpdateRendererTexturePalette(Renderer::RendererTexture* tex, const u32* palette);
-    BOOL UpdateRendererTextureRectangle(Renderer::RendererTexture* tex, const u32* pixels, const u32* palette, const s32 x, const s32 y, const s32 width, const s32 height, const s32 size, const s32 level);
     D3DFORMAT AcquireRendererTextureFormat(const u32 format);
     HRESULT InitializeRendererTexture(Renderer::RendererTexture* tex);
     HRESULT UpdateRendererTextureLevel(IDirect3DSurface8* surface, const u8* dpal, const D3DRECT* drect, const u32* pixels, const D3DFORMAT format, const u32 pitch, const u8* spal, const D3DRECT* srect, const u32 options, const u32 color);
-    Images::ImageFormatDescriptor* AcquireImageFormatDescriptor(const D3DFORMAT format);
     inline u32 AcquireNormal(const f32x3* a, const f32x3* b, const f32x3* c) { const s32 value = (s32)((b->X - a->X) * (c->Y - a->Y) - (c->X - a->X) * (b->Y - a->Y)); return *(u32*)&value; }
     Renderer::RendererTexture* AllocateRendererDepthTexture(const u32 width, const u32 height, const u32 format, const u32 options, const u32 state, const BOOL destination);
     Renderer::RendererTexture* AllocateRendererTexture(const u32 size);
@@ -346,7 +351,7 @@ namespace RendererModule
     u32 AcquireRendererDeviceCount(void);
     u32 AcquireRendererDeviceFormat(const D3DFORMAT format);
     u32 AcquireRendererDeviceFormatSize(const D3DFORMAT format);
-    u32 AcquireTexturePalette(void);
+    u32 AcquireTexturePaletteIndex(void);
     u32 ClearRendererViewPort(const s32 x0, const s32 y0, const s32 x1, const s32 y1, const BOOL window);
     u32 DisposeRendererTexture(Renderer::RendererTexture* tex);
     u32 SelectBasicRendererState(const u32 state, void* value);
@@ -362,13 +367,13 @@ namespace RendererModule
     void InitializeRendererState(void);
     void InitializeRendererStates(void);
     void InitializeRenderState55(void);
-    void InitializeTexturePalette(void);
+    void InitializeTexturePaletteValues(void);
     void InitializeVertexBuffer(void);
     void InitializeViewPort(void);
     void ReleaseRendererModule(void);
     void ReleaseRendererObjects(void);
     void ReleaseRendererWindows(void);
-    void ReleaseTexturePalette(const s32 palette);
+    void ReleaseTexturePaletteIndex(u32 indx);
     void RenderPackets(void);
     void RenderScene(void);
     void SelectObjectReferenceCount(IUnknown* object, const u32 count);

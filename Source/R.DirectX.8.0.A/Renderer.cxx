@@ -21,7 +21,6 @@ SOFTWARE.
 */
 
 #include "Graphics.Basic.hxx"
-#include "Images.hxx"
 #include "Mathematics.Basic.hxx"
 #include "Renderer.hxx"
 #include "RendererValues.hxx"
@@ -33,7 +32,6 @@ SOFTWARE.
 
 #define MAX_SETTINGS_BUFFER_LENGTH 80
 
-using namespace Images;
 using namespace Mathematics;
 using namespace Renderer;
 using namespace RendererModuleValues;
@@ -453,22 +451,22 @@ namespace RendererModule
         {
             ReleaseRendererObjects();
 
-            while (State.DX.Device->Release() != D3D_OK) {}
+            while (State.DX.Device->Release()) { }
 
             State.DX.Device = NULL;
         }
 
         if (State.DX.Instance != NULL)
         {
-            while (State.DX.Instance->Release() != D3D_OK) {}
+            while (State.DX.Instance->Release()) { }
 
             State.DX.Instance = NULL;
         }
 
         State.Scene.IsActive = FALSE;
 
-        State.DX.Surfaces.Surfaces[2] = NULL;
-        State.DX.Surfaces.Surfaces[3] = NULL;
+        State.DX.Surfaces.Surfaces[2] = NULL; // TODO
+        State.DX.Surfaces.Surfaces[3] = NULL; // TODO
 
         IsRendererInit = FALSE;
         State.Device.Index = DEFAULT_DEVICE_INDEX;
@@ -569,7 +567,6 @@ namespace RendererModule
         while (TRUE)
         {
             code = D3D_OK;
-
             State.Device.Presentation.BackBufferWidth = width;
             State.Device.Presentation.BackBufferHeight = height;
 
@@ -625,11 +622,12 @@ namespace RendererModule
 
             BeginRendererScene();
 
-            State.DX.Device->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &State.DX.Surfaces.Surfaces[2]);
+            State.DX.Device->GetBackBuffer(0,
+                D3DBACKBUFFER_TYPE_MONO, &State.DX.Surfaces.Surfaces[2]); // TODO
 
-            State.DX.Surfaces.Surfaces[2]->Release();
+            State.DX.Surfaces.Surfaces[2]->Release(); // TODO
 
-            State.DX.Surfaces.Surfaces[3] = NULL;
+            State.DX.Surfaces.Surfaces[3] = NULL; // TODO
 
             State.Device.Capabilities.IsDepthAvailable = FALSE;
 
@@ -637,8 +635,8 @@ namespace RendererModule
             {
                 State.Device.Capabilities.IsDepthAvailable = TRUE;
 
-                State.DX.Device->GetDepthStencilSurface(&State.DX.Surfaces.Surfaces[3]);
-                State.DX.Surfaces.Surfaces[3]->Release();
+                State.DX.Device->GetDepthStencilSurface(&State.DX.Surfaces.Surfaces[3]); // TODO
+                State.DX.Surfaces.Surfaces[3]->Release(); // TODO
             }
 
             State.DX.Surfaces.Width = width;
@@ -771,16 +769,16 @@ namespace RendererModule
     // 0x60003b80
     void ReleaseRendererObjects(void)
     {
-        if (State.DX.Surfaces.Surfaces[3] != NULL)
+        if (State.DX.Surfaces.Surfaces[3] != NULL) // TODO
         {
-            State.DX.Surfaces.Surfaces[3]->Release();
-            State.DX.Surfaces.Surfaces[3] = NULL;
+            State.DX.Surfaces.Surfaces[3]->Release(); // TODO
+            State.DX.Surfaces.Surfaces[3] = NULL; // TODO
         }
 
-        if (State.DX.Surfaces.Surfaces[2] != NULL)
+        if (State.DX.Surfaces.Surfaces[2] != NULL) // TODO
         {
-            State.DX.Surfaces.Surfaces[2]->Release();
-            State.DX.Surfaces.Surfaces[2] = NULL;
+            State.DX.Surfaces.Surfaces[2]->Release(); // TODO
+            State.DX.Surfaces.Surfaces[2] = NULL; // TODO
         }
 
         for (s32 x = (MAX_ACTIVE_SURFACE_COUNT - 1); x >= 0; x--)
@@ -794,7 +792,7 @@ namespace RendererModule
 
         if (State.Data.Vertexes.Buffer != NULL)
         {
-            while (State.Data.Vertexes.Buffer->Release() != D3D_OK) { }
+            while (State.Data.Vertexes.Buffer->Release()) { }
 
             State.Data.Vertexes.Buffer = NULL;
         }
@@ -915,10 +913,7 @@ namespace RendererModule
         ZeroMemory(ModuleDescriptor.Capabilities.Capabilities,
             MAX_DEVICE_CAPABILITIES_COUNT * sizeof(RendererModuleDescriptorDeviceCapabilities));
 
-        BOOL found = FALSE;
         u32 count = MIN_ACTUAL_DEVICE_CAPABILITIES_INDEX;
-        u32 indx = RENDERER_RESOLUTION_MODE_NONE;
-
         const u32 modes = State.DX.Instance->GetAdapterModeCount(State.Device.Index);
 
         for (u32 x = 0; x < modes; x++)
@@ -931,66 +926,20 @@ namespace RendererModule
             const u32 format = AcquireRendererDeviceFormat(mode.Format);
             const u32 bits = AcquireRendererDeviceFormatSize(mode.Format);
 
-            if (format == RENDERER_PIXEL_FORMAT_NONE
-                || bits == 0 || mode.Width < GRAPHICS_RESOLUTION_512) { continue; }
-
-            if (mode.Width == GRAPHICS_RESOLUTION_640)
+            if (format != RENDERER_PIXEL_FORMAT_NONE && bits != 0
+                && mode.Width >= GRAPHICS_RESOLUTION_640 && mode.Height >= GRAPHICS_RESOLUTION_480)
             {
-                if (mode.Width == GRAPHICS_RESOLUTION_640)
+                if (mode.Width == GRAPHICS_RESOLUTION_640
+                    && mode.Height == GRAPHICS_RESOLUTION_480
+                    && bits == GRAPHICS_BITS_PER_PIXEL_16)
                 {
-                    if (mode.Height == GRAPHICS_RESOLUTION_480)
-                    {
-                        if (format == RENDERER_PIXEL_FORMAT_R5G6B5)
-                        {
-                            indx = RENDERER_RESOLUTION_MODE_640_480_16; found = TRUE;
-                        }
-                        else if (format == RENDERER_PIXEL_FORMAT_A8R8G8B8)
-                        {
-                            indx = RENDERER_RESOLUTION_MODE_640_480_32; found = TRUE;
-                        }
-                    }
-                }
-                else if (mode.Width == GRAPHICS_RESOLUTION_800)
-                {
-                    if (mode.Height == GRAPHICS_RESOLUTION_600
-                        || format == RENDERER_PIXEL_FORMAT_R5G6B5)
-                    {
-                        indx = RENDERER_RESOLUTION_MODE_800_600_16; found = TRUE;
-                    }
-                }
-                else if (mode.Width == GRAPHICS_RESOLUTION_1024)
-                {
-                    if (mode.Height == GRAPHICS_RESOLUTION_768
-                        || format == RENDERER_PIXEL_FORMAT_R5G6B5)
-                    {
-                        indx = RENDERER_RESOLUTION_MODE_1024_768_16; found = TRUE;
-                    }
-                }
-                else if (mode.Width == GRAPHICS_RESOLUTION_1280)
-                {
-                    if (mode.Height == GRAPHICS_RESOLUTION_1024
-                        || format == RENDERER_PIXEL_FORMAT_R5G6B5)
-                    {
-                        indx = RENDERER_RESOLUTION_MODE_1280_1024_16; found = TRUE;
-                    }
-                }
-                else if (mode.Width == GRAPHICS_RESOLUTION_1600)
-                {
-                    if (mode.Height == GRAPHICS_RESOLUTION_1200 || format == RENDERER_PIXEL_FORMAT_R5G6B5)
-                    {
-                        indx = RENDERER_RESOLUTION_MODE_1600_1200_16; found = TRUE;
-                    }
-                }
-
-                if (found)
-                {
-                    ModuleDescriptor.Capabilities.Capabilities[indx].Width = mode.Width;
-                    ModuleDescriptor.Capabilities.Capabilities[indx].Height = mode.Height;
-                    ModuleDescriptor.Capabilities.Capabilities[indx].Bits = bits;
-                    ModuleDescriptor.Capabilities.Capabilities[indx].Format = format;
-                    ModuleDescriptor.Capabilities.Capabilities[indx].IsActive = TRUE;
-                    ModuleDescriptor.Capabilities.Capabilities[indx].Unk03 = 3;
-                    ModuleDescriptor.Capabilities.Capabilities[indx].Unk04 = 2;
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].Width = mode.Width;
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].Height = mode.Height;
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].Bits = bits;
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].Format = format;
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].IsActive = TRUE;
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].Unk03 = 3;
+                    ModuleDescriptor.Capabilities.Capabilities[RENDERER_RESOLUTION_MODE_640_480_16].Unk04 = 2;
                 }
                 else if (count < MAX_DEVICE_CAPABILITIES_COUNT)
                 {
@@ -1007,7 +956,7 @@ namespace RendererModule
             }
         }
 
-        ModuleDescriptor.Capabilities.Count = count;
+        ModuleDescriptor.Capabilities.Count = count;ModuleDescriptor.Capabilities.Count = count;
     }
 
     // 0x600040e0
@@ -1322,12 +1271,13 @@ namespace RendererModule
 
         RendererTexture* tex = AllocateRendererTexture();
 
+        tex->Handle = 0;
         tex->Width = width;
         tex->Height = height;
         tex->PixelFormat = MAKEPIXELFORMAT(format);
         tex->Options = RENDERER_TEXTURE_OPTIONS_NONE;
 
-        tex->MipMapCount = MAKETEXTUREMIPMAPVALUE(state) != 0 ? (MAKETEXTUREMIPMAPVALUE(state) + 1) : 0;
+        tex->MipMapCount = MAKETEXTUREMIPMAPVALUE(state) ? (MAKETEXTUREMIPMAPVALUE(state) + 1) : 0;
         tex->Stage = MAKETEXTURESTAGEVALUE(state);
 
         tex->Texture = NULL;
@@ -1340,7 +1290,12 @@ namespace RendererModule
         tex->Palette = INVALID_TEXTURE_PALETTE_VALUE;
         tex->Colors = 0;
 
-        if (State.DX.Device->CreateRenderTarget(width, height, (D3DFORMAT)MAKEPIXELFORMAT(format), D3DMULTISAMPLE_NONE, TRUE, &tex->Surface) != D3D_OK)
+#ifdef SUPPORT_PALETTE_TEXTURES
+        TODO
+#endif
+
+        if (State.DX.Device->CreateRenderTarget(width, height,
+            (D3DFORMAT)MAKEPIXELFORMAT(format), D3DMULTISAMPLE_NONE, TRUE, &tex->Target) != D3D_OK)
         {
             ReleaseTexture(tex);
 
@@ -1382,24 +1337,31 @@ namespace RendererModule
         if (tex == NULL) { return FALSE; }
         if (pixels == NULL && palette == NULL) { return FALSE; }
 
+#ifdef SUPPORT_PALETTE_TEXTURES
+	TODO
+#else
+
         if (palette != NULL) { if (!UpdateRendererTexturePalette(tex, palette)) { return FALSE; } }
 
         if (pixels == NULL) { return TRUE; }
 
-        u32* px = (u32*)pixels;
+        u32* pix = (u32*)pixels;
 
-        if (tex->PixelFormat == RENDERER_PIXEL_FORMAT_DXT1 || tex->PixelFormat == RENDERER_PIXEL_FORMAT_DXT3)
+#endif
+
+        if (tex->PixelFormat == RENDERER_PIXEL_FORMAT_DXT1
+            || tex->PixelFormat == RENDERER_PIXEL_FORMAT_DXT3)
         {
-            const u8 v0 = (*(u8*)((addr)px + (addr)0));
-            const u8 v1 = (*(u8*)((addr)px + (addr)1));
+            const u8 v0 = *(u8*)((addr)pix + (addr)0);
+            const u8 v1 = *(u8*)((addr)pix + (addr)1);
 
             if ((v0 == 24 && v1 == 251) || (v0 == 26 && v1 == 251)) // TODO
             {
-                px = (u32*)((addr)px + (addr)(2 * sizeof(u32)));
+                pix = (u32*)((addr)pix + RENDERER_MODULE_TEXTURE_DXT_FORMAT_OFFSET);
             }
         }
 
-        for (u32 x = 0; x < tex->MipMapCount; x++)
+        for (u32 x = 0; x <= tex->MipMapCount; x++)
         {
             IDirect3DSurface8* surface = NULL;
             tex->Texture->GetSurfaceLevel(x, &surface);
@@ -1415,92 +1377,27 @@ namespace RendererModule
             surface->LockRect(&lock, NULL, D3DLOCK_NOSYSLOCK | D3DLOCK_READONLY);
             surface->UnlockRect();
 
-            D3DRECT rect;
+            RECT rect;
+            ZeroMemory(&rect, sizeof(RECT));
 
-            rect.x1 = 0;
-            rect.x2 = desc.Width;
+            rect.right = desc.Width;
+            rect.bottom = desc.Height;
 
-            rect.y1 = 0;
-            rect.y2 = desc.Height;
-
-            if (UpdateRendererTextureLevel(surface, NULL, &rect, px, tex->TextureFormat, lock.Pitch,
-                NULL, &rect, IMAGE_CONTAINER_OPTIONS_COLOR, GRAPCHICS_COLOR_BLACK) != D3D_OK)
+            if (D3DXLoadSurfaceFromMemory(surface,
+                NULL, &rect, pix, tex->TextureFormat, lock.Pitch,
+                NULL, &rect, D3DX_FILTER_NONE, GRAPCHICS_COLOR_BLACK) != D3D_OK)
             {
-                surface->Release(); return FALSE;
+                surface->Release();
+
+                return FALSE;
             }
 
             surface->Release();
 
-            px = (u32*)((addr)px + (addr)(lock.Pitch * desc.Height));
+            pix = (u32*)((addr)pix + (addr)(lock.Pitch * desc.Height));
         }
 
         return TRUE;
-    }
-
-    // 0x60007450
-    BOOL UpdateRendererTextureRectangle(RendererTexture* tex, const u32* pixels, const u32* palette, const s32 x, const s32 y, const s32 width, const s32 height, const s32 size, const s32 level)
-    {
-        if (tex == NULL) { return FALSE; }
-        if (pixels == NULL && palette == NULL) { return FALSE; }
-
-        if (-1 < x && -1 < y && 0 < width && 0 < height && 0 < size && -1 < level)
-        {
-            if (palette == NULL || UpdateRendererTexturePalette(tex, palette))
-            {
-                if (pixels == NULL) { return TRUE; }
-
-                IDirect3DSurface8* surface = NULL;
-                tex->Texture->GetSurfaceLevel(level, &surface);
-
-                D3DSURFACE_DESC desc;
-                ZeroMemory(&desc, sizeof(D3DSURFACE_DESC));
-
-                surface->GetDesc(&desc);
-
-                D3DRECT dst;
-
-                dst.x1 = x;
-                dst.x2 = x + width;
-                dst.y1 = y;
-                dst.y2 = height + y;
-
-                D3DRECT src;
-
-                src.x1 = 0;
-                src.x2 = width;
-                src.y1 = 0;
-                src.y2 = height;
-
-                if (dst.x2 <= desc.Width && dst.y2 <= desc.Height)
-                {
-                    u32* px = (u32*)pixels;
-
-                    if (tex->PixelFormat == RENDERER_PIXEL_FORMAT_DXT1 || tex->PixelFormat == RENDERER_PIXEL_FORMAT_DXT3)
-                    {
-                        const u8 v0 = (*(u8*)((addr)px + (addr)0));
-                        const u8 v1 = (*(u8*)((addr)px + (addr)1));
-
-                        if ((v0 == 24 && v1 == 251) || (v0 == 26 && v1 == 251)) // TODO
-                        {
-                            px = (u32*)((addr)px + (addr)(2 * sizeof(u32)));
-                        }
-                    }
-
-                    if (UpdateRendererTextureLevel(surface,
-                        NULL, &dst, px, tex->TextureFormat, size,
-                        NULL, &src, IMAGE_CONTAINER_OPTIONS_COLOR, GRAPCHICS_COLOR_BLACK) == D3D_OK)
-                    {
-                        surface->Release();
-
-                        return TRUE;
-                    }
-
-                    surface->Release();
-                }
-            }
-        }
-
-        return FALSE;
     }
 
     // 0x60007620
@@ -1638,11 +1535,11 @@ namespace RendererModule
 
         State.Device.Capabilities.IsModulateBlending = TRUE;
 
-        if ((caps.SrcBlendCaps & D3DPBLENDCAPS_SRCALPHA) == 0)
+        if (!(caps.SrcBlendCaps & D3DPBLENDCAPS_SRCALPHA))
         {
             State.Device.Capabilities.IsSourceAlphaBlending = TRUE;
 
-            if ((caps.DestBlendCaps & D3DPBLENDCAPS_ONE) == 0) { State.Device.Capabilities.IsSourceAlphaBlending = FALSE; }
+            if (!(caps.DestBlendCaps & D3DPBLENDCAPS_ONE)) { State.Device.Capabilities.IsSourceAlphaBlending = FALSE; }
         }
 
         State.Device.Capabilities.IsColorBlending = (caps.ShadeCaps & D3DPSHADECAPS_COLORGOURAUDRGB) != 0;
@@ -1657,8 +1554,8 @@ namespace RendererModule
             State.Device.Capabilities.GuardBandBottom = caps.GuardBandBottom;
         }
 
-        State.Device.Capabilities.Unk29 = 0;
-        State.Device.Capabilities.Unk32 = 0;
+        State.Device.Capabilities.Unk29 = 0; // TODO
+        State.Device.Capabilities.Unk32 = 0; // TODO
         State.Device.Capabilities.IsAlphaProperBlending = State.Device.Capabilities.IsAlphaBlending;
 
         State.Device.SubType = 0; // TODO
@@ -1696,6 +1593,14 @@ namespace RendererModule
     // 0x60007fb0
     u32 DisposeRendererTexture(RendererTexture* tex)
     {
+#ifdef SUPPORT_PALETTE_TEXTURES
+        if (tex->IsPalette)
+        {
+            if (tex->Pixels != NULL) { free(tex->Pixels); }
+            if (tex->PalettePixels != NULL) { free(tex->PalettePixels); }
+        }
+#endif
+
         if (State.Lambdas.ReleaseMemory != NULL) { return State.Lambdas.ReleaseMemory(tex); }
 
         free(tex);
@@ -1934,19 +1839,18 @@ namespace RendererModule
     BOOL UpdateRendererTexturePalette(RendererTexture* tex, const u32* palette)
     {
         if (tex == NULL || palette == NULL) { return FALSE; }
-        if (RendererTextureFormatStates[2] != 1) { return FALSE; } // TODO
+        if (RendererTextureFormatStates[RENDERER_PIXEL_FORMAT_P8] != 1) { return FALSE; } // TODO
         if (tex->Options != RENDERER_TEXTURE_OPTIONS_PALETTE) { return FALSE; }
 
         if (tex->Palette != INVALID_TEXTURE_PALETTE_VALUE)
         {
             PALETTEENTRY entries[MAX_TEXTURE_PALETTE_COLOR_COUNT];
-
             for (u32 x = 0; x < MAX_TEXTURE_PALETTE_COLOR_COUNT; x++)
             {
-                entries[x].peRed = RGBA_GETRED(palette[x]);
-                entries[x].peGreen = RGBA_GETGREEN(palette[x]);
-                entries[x].peBlue = RGBA_GETBLUE(palette[x]);
-                entries[x].peFlags = RGBA_GETALPHA(palette[x]);
+                entries[x].peRed = (u8)RGBA_GETRED(palette[x]);
+                entries[x].peGreen = (u8)RGBA_GETGREEN(palette[x]);
+                entries[x].peBlue = (u8)RGBA_GETBLUE(palette[x]);
+                entries[x].peFlags = (u8)RGBA_GETALPHA(palette[x]);
             }
 
             if (State.DX.Device->SetPaletteEntries(tex->Palette, entries) != D3D_OK) { return FALSE; }
@@ -1958,252 +1862,100 @@ namespace RendererModule
     }
 
     // 0x60008870
-    void InitializeTexturePalette(void)
+    void InitializeTexturePaletteValues(void)
     {
-        u32 bits = 1;
-        u32 value = 0x4000; // TODO
-
+        u32 count = 1, value = 16384;
         u32* values = TexturePaletteValues;
 
-        for (u32 x = 9; x != 0; x--) // TODO
+        for (u32 x = 9; x != 0; x--)
         {
-            if (bits != 0)
+            if (count != 0)
             {
-                for (u32 xx = bits; xx != 0; xx--)
+                u32* destination = values;
+                for (u32 xx = count; xx != 0; xx--)
                 {
-                    values[xx] = value;
+                    *destination++ = value;
                 }
 
-                values = (u32*)((addr)values + (addr)bits);
+                values += count;
             }
 
-            value = value >> 1;
-            bits = bits << 1;
+            count <<= 1;
+            value >>= 1;
         }
 
         for (u32 x = 0; x < MAX_TEXTURE_PALETTE_INDEX_COUNT; x++)
         {
-            TexturePaletteIndexes[x] = U32_MAX;
+            TexturePaletteIndexes[x] = INVALID_TEXTURE_PALETTE_INDEX;
         }
     }
 
     // 0x600088b0
-    void ReleaseTexturePalette(const s32 palette)
+    void ReleaseTexturePaletteIndex(u32 indx)
     {
-        u32 bits = 1;
-        u32 value = 0x4000; // TODO
+        u32 count = 1, value = 16384;
 
-        for (u32 x = 9; x != 0; x--) // TODO
+        for (u32 x = 9; x != 0; x--)
         {
-            value = value >> 1;
-            const u32 indx = (palette / value - 1) + bits;
-            bits = bits << 1;
+            TexturePaletteValues[count + (indx / value - 1)]++;
 
-            TexturePaletteValues[indx] = TexturePaletteValues[indx] + 1;
+            count <<= 1;
+            value >>= 1;
         }
 
-        TexturePaletteIndexes[palette / value] = TexturePaletteIndexes[palette / value] | 1 << ((byte)palette & 0x1f);
+        TexturePaletteIndexes[indx / value] |= 1 << (indx & 0x1F);
     }
 
     // 0x60008910
-    u32 AcquireTexturePalette()
+    u32 AcquireTexturePaletteIndex(void)
     {
-        if (IsTexturePaletteInactive)
+        if (IsTexturePaletteValuesRequireInitialization)
         {
-            InitializeTexturePalette();
-
-            IsTexturePaletteInactive = FALSE;
+            InitializeTexturePaletteValues();
+            IsTexturePaletteValuesRequireInitialization = FALSE;
         }
 
-        if (TexturePaletteValues[0] == 0) { return U32_MAX; }
+        if (TexturePaletteValues[0] == 0) { return INVALID_TEXTURE_PALETTE_INDEX; }
 
-        u32 i = 0;
-        u32 bits = 1;
-        u32 value = 0;
-        u32 indx = 1;
-        u32 iteration = 9;
+        u32 bits = 1, i = 0, indx = 1, iteration = 9, value = 0;
 
         while (TRUE)
         {
-            i = (value - 1) + indx;
+            i = indx + value - 1;
 
-            for (u32 x = value; x < indx; x = x + 1)
+            for (u32 x = value; x < indx; x++, i++)
             {
                 if (TexturePaletteValues[i] != 0)
                 {
-                    TexturePaletteValues[i] = TexturePaletteValues[i] - 1;
+                    TexturePaletteValues[i]--;
 
                     value = x * 2;
 
                     break;
                 }
-
-                i = i + 1;
             }
 
-            indx = indx << 1;
-            iteration = iteration - 1;
+            indx <<= 1;
+            iteration--;
 
             if (iteration == 0)
             {
-                if (TexturePaletteIndexes[value] == 0) { value = value + 1; }
+                if (TexturePaletteIndexes[value] == 0) { value++; }
 
-                indx = 0;
-
-                do
+                for (indx = 0; indx < 32; indx++)
                 {
                     if ((bits & TexturePaletteIndexes[value]) != 0)
                     {
                         TexturePaletteIndexes[value] = ~bits & TexturePaletteIndexes[value];
 
-                        return value * 0x20 + indx;
+                        return value * 32 + indx;
                     }
 
-                    bits = bits << 1;
-                    indx = indx + 1;
-                } while (indx < 0x20);
+                    bits <<= 1;
+                } while (indx < 32);
 
-                return value * 0x20 + indx;
+                return value * 32 + indx;
             }
         }
-    }
-
-    // 0x60008ef6
-    ImageFormatDescriptor* AcquireImageFormatDescriptor(const D3DFORMAT format)
-    {
-        for (u32 x = 0; x < MAX_IMAGE_FORMAT_DESCRIPTOR_COUNT; x++)
-        {
-            if (ImageFormatDescriptors[x].Format == format) { return &ImageFormatDescriptors[x]; }
-        }
-
-        return NULL;
-    }
-
-    // 0x60008f1a
-    HRESULT UpdateRendererTextureLevel(IDirect3DSurface8* surface,
-        const u8* dpal, const D3DRECT* drect,
-        const u32* pixels, const D3DFORMAT format, const u32 pitch,
-        const u8* spal, const D3DRECT* srect, const u32 options, const u32 color)
-    {
-        ImageContainer img;
-
-        InitializeImageContainer(&img);
-
-        if (surface == NULL || pixels == NULL || srect == NULL)
-        {
-            ReleaseImageContainer(&img);
-
-            return D3DERR_INVALIDCALL;
-        }
-
-        D3DSURFACE_DESC desc;
-        ZeroMemory(&desc, sizeof(D3DSURFACE_DESC));
-
-        surface->GetDesc(&desc);
-
-        RECT rect;
-
-        if (drect == NULL)
-        {
-            rect.left = 0;
-            rect.top = 0;
-            rect.right = desc.Width;
-            rect.bottom = desc.Height;
-        }
-        else
-        {
-            rect.left = drect->x1;
-            rect.top = drect->y1;
-            rect.right = drect->x2;
-            rect.bottom = drect->y2;
-
-            if (rect.left < 0 || desc.Width < rect.right || rect.right < rect.left || rect.top < 0 || desc.Height < rect.bottom || rect.bottom < rect.top)
-            {
-                ReleaseImageContainer(&img);
-
-                return D3DERR_INVALIDCALL;
-            }
-        }
-
-        D3DLOCKED_RECT lock;
-        ZeroMemory(&lock, sizeof(D3DLOCKED_RECT));
-
-        if (desc.Format == D3DFMT_DXT1 || desc.Format == D3DFMT_DXT2 || desc.Format == D3DFMT_YUY2
-            || desc.Format == D3DFMT_DXT3 || desc.Format == D3DFMT_DXT4 || desc.Format == D3DFMT_DXT5 || desc.Format == D3DFMT_UYVY)
-        {
-            const HRESULT result = surface->LockRect(&lock, NULL, D3DLOCK_NONE);
-
-            if (result != D3D_OK)
-            {
-                ReleaseImageContainer(&img);
-
-                return result;
-            }
-        }
-        else
-        {
-            const HRESULT result = surface->LockRect(&lock, &rect, D3DLOCK_NONE);
-
-            if (result != D3D_OK)
-            {
-                ReleaseImageContainer(&img);
-
-                return result;
-            }
-
-            rect.left = 0;
-            rect.top = 0;
-            rect.right = rect.right - rect.left;
-            rect.bottom = rect.bottom - rect.top;
-        }
-
-        ImageContainerArgs dsti;
-        ZeroMemory(&dsti, sizeof(ImageContainerArgs));
-
-        dsti.Format = desc.Format;
-        dsti.Pixels = lock.pBits;
-        dsti.Stride = lock.Pitch;
-
-        dsti.Source.Right = desc.Width;
-        dsti.Source.Bottom = desc.Height;
-        dsti.Source.Min = 0;
-        dsti.Source.Max = 1;
-
-        dsti.Target.Left = rect.left;
-        dsti.Target.Top = rect.top;
-        dsti.Target.Right = rect.right;
-        dsti.Target.Bottom = rect.bottom;
-        dsti.Target.Min = 0;
-        dsti.Target.Max = 1;
-
-        dsti.Color = GRAPCHICS_COLOR_BLACK;
-        dsti.Palette = dpal;
-
-        ImageContainerArgs srci;
-        ZeroMemory(&srci, sizeof(ImageContainerArgs));
-
-        srci.Format = format;
-        srci.Pixels = (void*)pixels;
-        srci.Stride = pitch;
-
-        srci.Target.Left = srect->x1;
-        srci.Target.Top = srect->y1;
-        srci.Target.Right = srect->x2;
-        srci.Target.Bottom = srect->y2;
-        srci.Target.Min = 0;
-        srci.Target.Max = 1;
-
-        srci.Color = color;
-        srci.Palette = spal;
-
-        const HRESULT result = InitializeImageContainer(&img, &dsti, &srci, options == IMAGE_CONTAINER_OPTIONS_INVALID
-            ? (AcquireImageFormatDescriptor(format)->Format == IMAGE_FORMAT_DESCRIPTOR_TYPE_UV
-                ? (IMAGE_CONTAINER_OPTIONS_GRADIENT | IMAGE_CONTAINER_OPTIONS_BUMP_MAP) : (IMAGE_CONTAINER_OPTIONS_GRADIENT | IMAGE_CONTAINER_OPTIONS_UNKNOWN_4)) : options);
-
-        surface->UnlockRect();
-
-        ReleaseImageContainer(&img);
-
-        return result;
     }
 }
