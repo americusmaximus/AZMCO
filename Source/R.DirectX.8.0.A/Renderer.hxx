@@ -76,6 +76,11 @@ inline void LOGMESSAGE(...) { }
 #define LOGMESSAGE(...) Message(RENDERER_MODULE_MESSAGE_SEVERITY_MESSAGE, __VA_ARGS__)
 #endif
 
+#if _MSC_VER <= 1200
+#define isnan _isnan
+#define strncpy_s strncpy
+#endif
+
 namespace Renderer
 {
     struct RendererTexture

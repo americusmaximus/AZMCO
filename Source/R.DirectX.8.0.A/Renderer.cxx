@@ -1936,9 +1936,9 @@ namespace RendererModule
             value >>= 1;
         }
 
-        for (u32 x = 0; x < MAX_TEXTURE_PALETTE_INDEX_COUNT; x++)
+        for (u32 xx = 0; xx < MAX_TEXTURE_PALETTE_INDEX_COUNT; xx++)
         {
-            TexturePaletteIndexes[x] = INVALID_TEXTURE_PALETTE_INDEX;
+            TexturePaletteIndexes[xx] = INVALID_TEXTURE_PALETTE_INDEX;
         }
     }
 

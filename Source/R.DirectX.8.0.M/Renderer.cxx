@@ -1143,25 +1143,25 @@ namespace RendererModule
             State.Textures.Formats[x] = AcquireRendererTextureFormat(x);
         };
 
-        for (u32 x = 0; x < MAX_TEXTURE_FORMAT_COUNT; x++)
+        for (u32 xx = 0; xx < MAX_TEXTURE_FORMAT_COUNT; xx++)
         {
-            if (State.Textures.Formats[x] != D3DFMT_UNKNOWN)
+            if (State.Textures.Formats[xx] != D3DFMT_UNKNOWN)
             {
 #ifdef SUPPORT_PALETTE_TEXTURES
-                if (State.Textures.Formats[x] == D3DFMT_P8) { continue; }
+                if (State.Textures.Formats[xx] == D3DFMT_P8) { continue; }
 #endif
 
                 if (State.DX.Instance->CheckDeviceFormat(0, D3DDEVTYPE_HAL,
-                    format, D3DUSAGE_NONE, D3DRTYPE_TEXTURE, State.Textures.Formats[x]) != D3D_OK)
+                    format, D3DUSAGE_NONE, D3DRTYPE_TEXTURE, State.Textures.Formats[xx]) != D3D_OK)
                 {
-                    State.Textures.Formats[x] = D3DFMT_UNKNOWN;
+                    State.Textures.Formats[xx] = D3DFMT_UNKNOWN;
                 }
             }
         }
 
-        for (u32 x = 0; x < MAX_TEXTURE_FORMAT_COUNT; x++)
+        for (u32 xxx = 0; xxx < MAX_TEXTURE_FORMAT_COUNT; xxx++)
         {
-            RendererTextureFormatStates[x] = State.Textures.Formats[x] != D3DFMT_UNKNOWN;
+            RendererTextureFormatStates[xxx] = State.Textures.Formats[xxx] != D3DFMT_UNKNOWN;
         }
     }
 
@@ -1950,9 +1950,9 @@ namespace RendererModule
             value >>= 1;
         }
 
-        for (u32 x = 0; x < MAX_TEXTURE_PALETTE_INDEX_COUNT; x++)
+        for (u32 xx = 0; xx < MAX_TEXTURE_PALETTE_INDEX_COUNT; xx++)
         {
-            TexturePaletteIndexes[x] = INVALID_TEXTURE_PALETTE_INDEX;
+            TexturePaletteIndexes[xx] = INVALID_TEXTURE_PALETTE_INDEX;
         }
     }
 
