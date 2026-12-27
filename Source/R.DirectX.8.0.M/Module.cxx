@@ -890,10 +890,10 @@ namespace RendererModule
             RendererFogAlphas[x] = MAX_OUTPUT_FOG_ALPHA_VALUE - x;
         }
 
-        for (u32 x = 0; x < MAX_WINDOW_COUNT; x++)
+        for (u32 xx = 0; xx < MAX_WINDOW_COUNT; xx++)
         {
-            State.Windows[x].Texture = NULL;
-            State.Windows[x].Stencil = NULL;
+            State.Windows[xx].Texture = NULL;
+            State.Windows[xx].Stencil = NULL;
 
             ZeroMemory(&State.Windows[x].Details, sizeof(RendererTexture));
         }

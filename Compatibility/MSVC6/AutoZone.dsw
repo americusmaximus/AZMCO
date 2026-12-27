@@ -30,6 +30,51 @@ Package=<4>
 
 ###############################################################################
 
+Project: "DX8A"=.\R.DirectX.8.0.A\R.DirectX.8.0.A.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name Watcom
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "DX8M"=.\R.DirectX.8.0.M\R.DirectX.8.0.M.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name Watcom
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "SWA"=.\R.SoftWare.A\R.SoftWare.A.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name Watcom
+    End Project Dependency
+}}}
+
+###############################################################################
+
 Project: "Implode"=.\Implode\Implode.dsp - Package Owner=<4>
 
 Package=<5>
