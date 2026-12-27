@@ -28,6 +28,8 @@ SOFTWARE.
 #include <math.h>
 #include <stdio.h>
 
+#define EULER_EXPONENT 2.7182818285f
+
 #define MAX_MESSAGE_BUFFER_LENGTH 512
 
 #define MAX_SETTINGS_BUFFER_LENGTH 80
@@ -291,15 +293,20 @@ namespace RendererModule
     {
         if (vertex == NULL) { return; }
 
-        if (RendererShadeMode == RENDERER_MODULE_SHADE_FLAT) { vertex->Color = GRAPCHICS_COLOR_WHITE; }
-        else if (State.Settings.IsFogStateActive)
+        if (RendererShadeMode == RENDERER_MODULE_SHADE_FLAT)
         {
-            const f32 value = RendererMaxVertexDepth == RendererMinVertexDepth
+            vertex->Color = GRAPCHICS_COLOR_WHITE;
+
+            return;
+        }
+        
+        if (State.Settings.IsFogStateActive)
+        {
+            f32 alpha = 0.0f;
+            const f32 value = RendererMinVertexDepth == RendererMaxVertexDepth
                 ? vertex->RHW
                 : ((1.0f / vertex->RHW - RendererMinVertexDepth)
                     / (RendererMaxVertexDepth - RendererMinVertexDepth));
-
-            f32 alpha = 0.0f;
 
             if (State.Settings.IsFogActive)
             {
@@ -312,9 +319,7 @@ namespace RendererModule
                 case RENDERER_MODULE_FOG_ACTIVE_LINEAR:
                 {
                     alpha = 1.0f;
-
-                    if (State.Settings.FogStart != RendererFogEnd
-                        && State.Settings.FogStart <= value)
+                    if (State.Settings.FogStart != RendererFogEnd && State.Settings.FogStart <= value)
                     {
                         alpha = value <= RendererFogEnd
                             ? ((RendererFogEnd - value) / (RendererFogEnd - State.Settings.FogStart))
@@ -325,15 +330,13 @@ namespace RendererModule
                 }
                 case RENDERER_MODULE_FOG_ACTIVE_EXP:
                 {
-                    alpha =
-                        1.0f / powf(value * State.Settings.FogDensity, 2.7182818285f);
+                    alpha = 1.0f / powf(EULER_EXPONENT, value * State.Settings.FogDensity);
 
                     break;
                 }
                 case RENDERER_MODULE_FOG_ACTIVE_EXP2:
                 {
-                    alpha =
-                        1.0f / powf(powf(value * State.Settings.FogDensity, 2.7182818285f), 2.0f);
+                    alpha = 1.0f / powf(powf(EULER_EXPONENT, value * State.Settings.FogDensity), 2.0f);
 
                     break;
                 }
@@ -341,18 +344,18 @@ namespace RendererModule
                 }
             }
 
-            const u32 fr = (RendererFogColor >> 16) & 0xFF;
-            const u32 fg = (RendererFogColor >> 8) & 0xFF;
-            const u32 fb = (RendererFogColor >> 0) & 0xFF;
+            const s32 fr = (s32)((RendererFogColor >> 16) & 0xFF);
+            const s32 fg = (s32)((RendererFogColor >> 8) & 0xFF);
+            const s32 fb = (s32)((RendererFogColor >> 0) & 0xFF);
 
             const u32 va = (vertex->Color >> 24) & 0xFF;
-            const u32 vr = (vertex->Color >> 16) & 0xFF;
-            const u32 vg = (vertex->Color >> 6) & 0xFF;
-            const u32 vb = (vertex->Color >> 0) & 0xFF;
+            const s32 vr = (s32)((vertex->Color >> 16) & 0xFF);
+            const s32 vg = (s32)((vertex->Color >> 8) & 0xFF);
+            const s32 vb = (s32)((vertex->Color >> 0) & 0xFF);
 
-            const u32 rr = (u32)((alpha * (f32)(vr - fr))) & 0xFF;
-            const u32 rg = (u32)((alpha * (f32)(vg - fg))) & 0xFF;
-            const u32 rb = (u32)((alpha * (f32)(vb - fb))) & 0xFF;
+            const u32 rr = (u32)(((s32)(alpha * (f32)(vr - fr)) + fr) & 0xFF);
+            const u32 rg = (u32)(((s32)(alpha * (f32)(vg - fg)) + fg) & 0xFF);
+            const u32 rb = (u32)(((s32)(alpha * (f32)(vb - fb)) + fb) & 0xFF);
 
             vertex->Color = (va << 24) | (rr << 16) | (rg << 8) | rb;
         }
