@@ -895,7 +895,7 @@ namespace RendererModule
             State.Windows[xx].Texture = NULL;
             State.Windows[xx].Stencil = NULL;
 
-            ZeroMemory(&State.Windows[x].Details, sizeof(RendererTexture));
+            ZeroMemory(&State.Windows[xx].Details, sizeof(RendererTexture));
         }
 
         State.DX.IsInit = TRUE;
