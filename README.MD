@@ -24,8 +24,6 @@ Modern Visual Studio makes the binary dependent on modern runtime libraries that
 ### Renderer Modules
 The renderer modules were implemented with minor changes, such as omission of write-only variables, removal of function calls when result is not used, as well as the addition of configuration file and reading values from it, which is useful in a few cases.
 
-The majority of the game textures - the environmental textures - are 8-bit palette textures, which aren't supported by the modern software I have, therefore I added conversion of palette-based textures to regular ARBG textures.
-
 #### DirectX 7
 The original game shipped with DirectX 7 renderer. The renderer is very similar to the ones in the Need For Speed series, since it is evolution of the same engine.
 
@@ -41,7 +39,10 @@ The original game shipped with DirectX 8 renderer, then, an update had a modifie
 1. `DirectX 8 A` is a renderer that shipped with the release of the game. Original file name is `dx8z.dll` version 2001.09.05.1632 (8193.9.5.5682).
 2. `DirectX 8 M` is the renderer that came with the game's update. Version 2001.11.07.1357 (8193.17.7.4951).
 
-DirectX 8 renderers were the only renderers the game actually runs with. The game rejects software renderers and DirectX 7 renderers.
+![AutoZone DirectX 8 Renderer](./Extras/DirectX8A.png)
+![AutoZone DirectX 8 Renderer](./Extras/DirectX8M.png)
+
+The two DirectX 8 renderers are the only renderers the game actually runs with. The game rejects software renderers and DirectX 7 renderers because those do not expose functions for game window management.
 
 #### DirectX 9
 Unlike [Need For Speed Hot Pursuit](https://github.com/americusmaximus/AZHP) and [Need For Speed High Stakes](https://github.com/americusmaximus/AZHS) Motor City Online has a strong dependency on Direct3D8 and is unable to work with a renderer powered by DirectX 9.
