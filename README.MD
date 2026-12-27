@@ -13,7 +13,8 @@ There are multiple goals this project tries to achieve:
 
 ## Requirements & Dependencies
 1. [Microsoft Visual Studio](https://visualstudio.microsoft.com/downloads/)
-2. [Microsoft DirectX 8.0a SDK](https://archive.org/details/dx8a_sdk)
+2. [Microsoft DirectX 8 SDK](https://archive.org/details/dx8sdk)
+3. [Microsoft DirectX 9 SDK](https://www.microsoft.com/en-us/download/details.aspx?id=6812)
 
 ## Notes
 ### Compatibility, Code Style & Standards
