@@ -43,6 +43,9 @@ The original game shipped with DirectX 8 renderer, then, an update had a modifie
 
 DirectX 8 renderers were the only renderers the game actually runs with. The game rejects software renderers and DirectX 7 renderers.
 
+#### DirectX 9
+Unlike [Need For Speed Hot Pursuit](https://github.com/americusmaximus/AZHP) and [Need For Speed High Stakes](https://github.com/americusmaximus/AZHS) Motor City Online has a strong dependency on Direct3D8 and is unable to work with a renderer powered by DirectX 9.
+
 #### Software Renderer
 The original game was shipped with the software renderer on top of basic DirectDraw 2D graphics capabilities. Although the game rejects the software renderer and doesn't work with it - it was interesting time re-engineering it.
 
