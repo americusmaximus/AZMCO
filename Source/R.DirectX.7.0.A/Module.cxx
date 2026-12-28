@@ -2754,7 +2754,7 @@ namespace RendererModule
     // a.k.a. THRASH_writerect
     DLLAPI u32 STDCALLAPI WriteRectangles(const u32 x, const u32 y, const u32 width, const u32 height, const u32* pixels, const u32 stride)
     {
-        RendererModuleWindowLock* state = RendererLock(LOCK_WRITE);
+        const RendererModuleWindowLock* state = RendererLock(LOCK_WRITE);
 
         if (state == NULL) { return RENDERER_MODULE_FAILURE; }
 
